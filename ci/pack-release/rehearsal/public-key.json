@@ -1,0 +1,7 @@
+{
+  "algorithm": "Ed25519",
+  "keyId": "gkpk-prod-1",
+  "publicKeyHex": "95c77a8cdec20fa51bd2f94822a5360431ab487d0321e9d71f52854192af41d6",
+  "purpose": "pack-signing",
+  "spkiSha256": "a7efd600878e7edd4b9deefb9a1ee6ab4e9b9f3f5188bb62615d825073dab1f3"
+}
