@@ -11,7 +11,8 @@ const repository = 'https://github.com/inveniotech/gate-keeper/releases/download
 const versionPattern = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:alpha|beta|rc)\.(?:0|[1-9]\d*))?$/;
 const archivePattern = /^gatekeeper-(?:win|linux|linux-musl|osx)-(?:x64|arm64)\.(?:zip|tar\.gz)$/;
 
-async function downloadAsset(version, name, maximum) {
+/** Downloads one bounded asset from the pinned CLI release. */
+export async function downloadAsset(version, name, maximum) {
   const response = await fetch(`${repository}/cli-v${version}/${name}`, { signal: AbortSignal.timeout(60000) });
   if (!response.ok) throw new Error(`Could not download ${name} for ${version} (HTTP ${response.status}). Use a release with a signed checksum manifest.`);
   if (new URL(response.url).protocol !== 'https:') throw new Error('The release download redirected outside HTTPS. Nothing was installed.');

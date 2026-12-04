@@ -12,8 +12,10 @@ internal static class ScanCli
     internal static void Configure(Command command, TextWriter output, TextWriter errors, string root)
     {
         var json = new Option<bool>("--json") { Description = "Writes Gate-Keeper evidence JSON to standard output" };
+        var sarif = new Option<string?>("--sarif-output") { Description = "Writes SARIF to a new file at the specified path" };
         var date = new Option<string?>("--evaluated-on") { Description = "The evaluation date in YYYY-MM-DD form" };
         command.Options.Add(json);
+        command.Options.Add(sarif);
         command.Options.Add(date);
         command.SetAction(async (parse, token) =>
         {
@@ -23,9 +25,27 @@ internal static class ScanCli
                 var input = prepared.Results;
                 var outcome = SeverityPolicy.Evaluate(input.Policy, input.Settings.FailOn);
                 foreach (var warning in input.Policy.Warnings) await errors.WriteLineAsync(warning.Message).ConfigureAwait(false);
-                if (parse.GetValue(json))
-                    await output.WriteAsync(Encoding.UTF8.GetString(ResultsWriter.Write(input with { Outcome = outcome }).Evidence)).ConfigureAwait(false);
-                else await WriteSummaryAsync(output, input with { Outcome = outcome }).ConfigureAwait(false);
+                var jsonRequested = parse.GetValue(json);
+                var sarifPath = parse.GetValue(sarif);
+                if (jsonRequested || sarifPath is not null)
+                {
+                    var documents = ResultsWriter.Write(input with { Outcome = outcome });
+                    if (sarifPath is not null)
+                    {
+                        try
+                        {
+                            await using var stream = File.Open(Path.GetFullPath(sarifPath, root), FileMode.CreateNew, FileAccess.Write);
+                            await stream.WriteAsync(documents.Sarif, token).ConfigureAwait(false);
+                        }
+                        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+                        {
+                            throw new EngineToolException("The scan could not create the SARIF file. Choose a new file in a writable directory.");
+                        }
+                    }
+                    if (jsonRequested)
+                        await output.WriteAsync(Encoding.UTF8.GetString(documents.Evidence)).ConfigureAwait(false);
+                }
+                if (!jsonRequested) await WriteSummaryAsync(output, input with { Outcome = outcome }).ConfigureAwait(false);
                 return (int)outcome;
             }
             catch (EngineToolException exception)
