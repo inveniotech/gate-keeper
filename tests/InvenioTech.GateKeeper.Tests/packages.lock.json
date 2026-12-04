@@ -142,14 +142,14 @@
       "gatekeeper": {
         "type": "Project",
         "dependencies": {
-          "InvenioTech.GateKeeper.Engine": "[1.0.0, )",
+          "InvenioTech.GateKeeper.Engine": "[0.1.0, )",
           "System.CommandLine": "[2.0.14, )"
         }
       },
       "inveniotech.gatekeeper.engine": {
         "type": "Project",
         "dependencies": {
-          "InvenioTech.GateKeeper.Signing": "[1.0.0, )",
+          "InvenioTech.GateKeeper.Signing": "[0.1.0, )",
           "SarifKit": "[1.0.0, )",
           "Tomlyn": "[2.10.1, )"
         }
@@ -158,6 +158,12 @@
         "type": "Project",
         "dependencies": {
           "BouncyCastle.Cryptography": "[2.7.0, )"
+        }
+      },
+      "inveniotech.licensing": {
+        "type": "Project",
+        "dependencies": {
+          "InvenioTech.GateKeeper.Signing": "[0.1.0, )"
         }
       },
       "SarifKit": {

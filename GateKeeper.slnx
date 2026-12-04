@@ -11,6 +11,9 @@
   <Folder Name="/src/Engine/">
     <Project Path="src/Engine/InvenioTech.GateKeeper.Engine.csproj" />
   </Folder>
+  <Folder Name="/src/Licensing/">
+    <Project Path="src/Licensing/InvenioTech.Licensing.csproj" />
+  </Folder>
   <Folder Name="/src/Signing/">
     <Project Path="src/Signing/InvenioTech.GateKeeper.Signing.csproj" />
   </Folder>
