@@ -13,6 +13,7 @@ Usage:
 
 Options:
   --json                         Writes Gate-Keeper evidence JSON to standard output
+  --sarif-output <sarif-output>  Writes SARIF to a new file at the specified path
   --evaluated-on <evaluated-on>  The evaluation date in YYYY-MM-DD form
   -?, -h, --help                 Show help and usage information
 
