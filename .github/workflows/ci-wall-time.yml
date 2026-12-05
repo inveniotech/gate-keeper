@@ -1,0 +1,69 @@
+# cspell:words Fastify
+name: CI wall-time benchmark
+on:
+  pull_request:
+    paths:
+      - .github/workflows/ci-wall-time.yml
+      - ci/ci-wall-time/**
+      - ci/native-release/reference.pack.json
+      - cli/**
+      - src/**
+      - samples/**
+      - tests/corpus/validation/repos.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.repository.default_branch }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Read the public corpus pin
+        id: corpus
+        run: |
+          node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
+          import { readFileSync } from 'node:fs';
+          const { repositories } = JSON.parse(readFileSync('candidate/tests/corpus/validation/repos.json'));
+          const { revision } = repositories.find(row => row.repository === 'fastify/fastify');
+          if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error('Invalid Fastify corpus pin.');
+          console.log(`revision=${revision}`);
+          NODE
+      - uses: actions/checkout@v4
+        with:
+          repository: fastify/fastify
+          ref: ${{ steps.corpus.outputs.revision }}
+          path: fastify
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.403'
+      - name: Publish both comparison arms
+        run: |
+          for arm in baseline candidate; do
+            (
+              cd "$arm"
+              dotnet publish cli -c Release -r linux-x64 -p:PublishAot=true -p:PublishTrimmed=true -p:OptimizationPreference=Size -p:StackTraceSupport=false -p:ILLinkTreatWarningsAsErrors=true -p:IlcTreatWarningsAsErrors=true -p:NuGetLockFilePath=obj/packages.native.lock.json -o "../binaries/$arm"
+            )
+          done
+      - name: Measure cold and warm scans
+        run: node candidate/ci/ci-wall-time/measure.mjs binaries/baseline/gatekeeper binaries/candidate/gatekeeper fastify ci-wall-time.json
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('ci-wall-time.json') != ''
+        with:
+          name: ci-wall-time
+          path: ci-wall-time.json
+          if-no-files-found: error
