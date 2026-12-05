@@ -13,6 +13,7 @@ Usage:
 
 Options:
   --evaluated-on <evaluated-on>  The evaluation date in YYYY-MM-DD form
+  --licence <path>               The path to the licence file to locate
   --output <output>              The repository-relative output directory to check [default: .gatekeeper]
   -?, -h, --help                 Show help and usage information
 
