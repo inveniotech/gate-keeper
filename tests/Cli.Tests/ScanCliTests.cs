@@ -28,11 +28,31 @@ internal sealed class CliRepository : IDisposable
         return (code, output.ToString(), errors.ToString());
     }
 
-    public void Dispose() => Directory.Delete(Root, true);
+    public void Dispose()
+    {
+        foreach (var file in Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
+        Directory.Delete(Root, true);
+    }
 }
 
 public sealed class ScanCliTests
 {
+    [Theory]
+    [InlineData("harmless", 0)]
+    [InlineData("marker", 1)]
+    public async Task Scan_Should_WriteSarifAndEvidence_When_BothAreRequested(string content, int exitCode)
+    {
+        using var repo = new CliRepository();
+        File.WriteAllText(Path.Combine(repo.Root, "sample.txt"), content);
+        var sarifPath = Path.Combine(repo.Root, "results.sarif");
+        var result = await repo.Run("scan", "--json", "--sarif-output", sarifPath, "--evaluated-on", "2026-11-01");
+        result.Code.Should().Be(exitCode, result.Errors);
+        using var evidence = JsonDocument.Parse(result.Output);
+        using var sarif = JsonDocument.Parse(File.ReadAllText(sarifPath));
+        evidence.RootElement.GetProperty("exitCode").GetInt32().Should().Be(exitCode);
+        sarif.RootElement.GetProperty("runs")[0].GetProperty("results").GetArrayLength().Should().Be(exitCode);
+    }
+
     [Fact]
     public async Task Scan_Should_GroupFindingsByFile_When_ConsoleOutputIsRequested()
     {

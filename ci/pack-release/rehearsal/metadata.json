@@ -1,0 +1,9 @@
+{
+  "contentIssuedAt": "2026-11-06",
+  "coverageDate": "2026-11-06",
+  "id": "invenio.pack-signing-rehearsal",
+  "keyId": "gkpk-prod-1",
+  "minEngineVersion": "0.2.0",
+  "provenance": "bundled",
+  "version": "2026.11.0"
+}

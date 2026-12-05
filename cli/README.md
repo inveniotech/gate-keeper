@@ -9,9 +9,19 @@ The `gatekeeper` command line. Work package P1-01 (issue #11) built the command 
 - `version` and `--version` print the product, the product version and the bundled pack version to the output writer; the bundling arrives with the pack build step, so this build prints that no pack is bundled yet rather than an invented number. The version flag owns its invocation: any other token beside it is a tool error.
 - `baseline [--evaluated-on YYYY-MM-DD]` scans the current repository using its configured local packs, applies exceptions, creates a missing fingerprint key and writes `.gatekeeper/baseline.json`. With no bundled pack in this build, an absent local pack is a tool error. Supply the key to continuous integration as a secret file; it never appears in output.
 - `CliModule.RunAsync` is the asynchronous entry point, with an optional repository root and cancellation token for hosts and tests.
-- `scan [--json] [--evaluated-on YYYY-MM-DD]` and the bare invocation load configured local packs, apply the effective profile, exceptions, baseline and severity threshold, then print findings grouped by ordinal file path, line, column and rule identifier. The plain summary always uses uncoloured text, including when `NO_COLOR` is present, and includes the history-scan caveat. `--json` writes the existing version-stamped Gate-Keeper evidence document, including rule identifiers, severities, paths, lines and citations. Diagnostics remain on standard error. A failed scan prints no partial result. No bundled pack is present yet; configure `packs.local`.
+- `scan [--json] [--sarif-output FILE] [--evaluated-on YYYY-MM-DD]` and the bare invocation load configured local packs, apply the effective profile, exceptions, baseline and severity threshold, then print findings grouped by ordinal file path, line, column and rule identifier. The plain summary always uses uncoloured text, including when `NO_COLOR` is present, and includes the history-scan caveat. `--json` writes the existing version-stamped Gate-Keeper evidence document, including rule identifiers, severities, paths, lines and citations. `--sarif-output` writes Static Analysis Results Interchange Format (SARIF) from the same scan to a new file. Relative paths resolve from the scan root. If the file already exists or cannot be created, the command exits 2 and reports the error on standard error. No bundled pack is present yet. Configure `packs.local`.
 - `init` and `scaffold consent` exit 2 with a message saying they are not in this build yet. The command line never pretends a scan ran.
 - Results go to the output writer, diagnostics to the error-writer (rule 31).
+
+Processor findings (P2-12, #64) also show the effective rule's categories in
+authored order with later repeats removed, its verbatim region caveat and the
+owner-approved request to confirm the data actually sent, service region and
+applicable transfer basis. Both work-tree and history console findings include
+these details. JSON evidence carries the optional `processor` object after the
+citation, including history; ordinary rules omit it. The catalogue describes an
+integration reference and does not establish actual processing or a transfer.
+Matched values and source lines remain omitted. Default note severity does not
+fail the default error threshold.
 
 ## Dependencies
 
@@ -33,7 +43,7 @@ Pack-age diagnostics use the declared evaluation date. When the newest dated loa
 A developer benchmark build can opt into matching-stage measurements with BenchmarkInstrumentation=true. In that build only, GATEKEEPER_BENCHMARK_OUTPUT supplies the separate anonymous metrics artefact path. The ordinary release binary compiles this path out, and neither console nor evidence output changes.
 ## Doctor (P1-13)
 
-The doctor command checks configuration and policy validity, loads packs through the existing verifier, reports local packs as unsigned, checks declared pack ages, checks Git availability and a tracked fingerprint key, and probes write access to a repository-relative --output directory (default .gatekeeper). It does not scan source files. Configuration failures do not stop the independent Git and output checks. A missing Git executable permits the documented directory-walk scan mode; a tracked key produces the configuration specification's warning. Licence verification is explicitly reported as unavailable until its implementation exists. Diagnostic checks return 0 when usable and 2 for tool or file-access failures.
+The doctor command checks configuration and policy validity, loads packs through the existing verifier, reports local packs as unsigned, checks declared pack ages, checks Git availability and a tracked fingerprint key, and probes write access to a repository-relative --output directory (default .gatekeeper). It does not scan source files. Configuration failures do not stop the independent Git and output checks. A missing Git executable permits the documented directory-walk scan mode; a tracked key produces the configuration specification's warning. Doctor reports the first applicable licence source as `flag`, `environment-text`, `environment-file`, `config-folder`, `mounted-file` or `none`. The order is `doctor --licence <path>`, `GATEKEEPER_LICENCE`, `GATEKEEPER_LICENCE_FILE`, then `licence.gklic` in the user's configuration folder, and finally `/var/lib/gatekeeper/licence.gklic` on Unix systems. The configuration folder is `%APPDATA%\gatekeeper` on Windows, or `$XDG_CONFIG_HOME/gatekeeper` on Unix systems with a fallback to `$HOME/.config/gatekeeper`. An unavailable explicit file stops the search and produces a diagnostic without affecting the exit code. Doctor reports source labels and does not read or authenticate the token in this build. Installation diagnostic checks return 0 when usable and 2 for tool or file-access failures.
 
 ## Local support bundle (P1-13)
 
@@ -43,9 +53,10 @@ The fixed entries are `configuration.json` (typed effective settings with all fr
 
 Run `dotnet test tests/Cli.Tests --filter FullyQualifiedName~SupportBundleCliTests` and `dotnet test tests/Corpus.Tests --filter FullyQualifiedName~CorpusSupportBundleTests` for command behaviour and the corpus-wide privacy acceptance test.
 
-The corpus privacy acceptance test supplies real matchers through an internal
-composition seam for both source scanning and final-document checks. Its shape
-cache has no elapsed-time deadline so that busy runners cannot turn a semantic
+The corpus privacy acceptance test and the CLI test for restricted-rule metadata
+masking supply real matchers through an internal
+composition seam for both source scanning and final-document checks. Their shape
+caches have no elapsed-time deadline so that busy runners cannot turn a semantic
 privacy assertion into a timing test. Public CLI entry points retain the
 100 millisecond production deadline; no flag or environment override is exposed.
 Deterministic fault-injection tests prove that a matcher failure in either stage

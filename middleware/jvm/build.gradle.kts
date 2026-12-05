@@ -17,7 +17,7 @@ subprojects {
     extensions.configure<JavaPluginExtension> {
         sourceCompatibility = JavaVersion.toVersion(if (name == "spring-boot") 17 else 15)
         targetCompatibility = sourceCompatibility
-        withSourcesJar()
+        if (project.name == "core") withSourcesJar()
     }
     tasks.withType<JavaCompile>().configureEach { options.release.set(if (project.name == "spring-boot") 17 else 15) }
     tasks.withType<Jar>().configureEach { archiveBaseName.set("gate-keeper-${project.name}"); isPreserveFileTimestamps = false; isReproducibleFileOrder = true }
@@ -30,7 +30,7 @@ subprojects {
         compilerOptions { jvmTarget.set(if (project.name == "spring-boot") JvmTarget.JVM_17 else JvmTarget.JVM_15) }
     }
 }
-tasks.register("verifyAdapters") { dependsOn(":logback:check", ":log4j2:check", ":spring-boot:check", ":spring-boot:compileBoot4Kotlin", "compileJavaSamples") }
+tasks.register("verifyAdapters") { dependsOn(":logback:check", ":log4j2:check", ":spring-boot:check", ":spring-boot:compileBoot4Kotlin", "compileJavaSamples", ":sample-spring-boot:check") }
 tasks.register<JavaCompile>("compileCoreSample") {
     dependsOn(":core:classes")
     source("sample/CoreExample.java")
@@ -47,3 +47,5 @@ tasks.register<JavaCompile>("compileJavaSamples") {
     destinationDirectory.set(layout.buildDirectory.dir("sample/hooks")); options.release.set(17)
     sourceCompatibility = "17"; targetCompatibility = "17"
 }
+
+apply(from = "../../ci/middleware-release/maven.gradle")

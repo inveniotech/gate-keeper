@@ -1,11 +1,14 @@
 name: Native release candidates
 on:
+  workflow_call:
   workflow_dispatch:
   pull_request:
     paths:
       - 'cli/**'
       - 'src/**'
       - 'ci/native-release/**'
+      - 'install.sh'
+      - 'install.ps1'
       - 'tests/corpus/New-CorpusValues.mjs'
       - '.github/workflows/native-release.yml'
       - 'Directory.*.props'
@@ -30,6 +33,11 @@ jobs:
           - { rid: osx-x64, os: macos-26-intel, musl: false }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Test verified installation on the native operating system
+        run: node --test ci/native-release/install.test.mjs
       - uses: actions/setup-dotnet@v4
         if: matrix.musl == false
         with:
@@ -87,11 +95,11 @@ jobs:
       - name: Test the deterministic generator and regression arithmetic
         run: |
           node --test candidate/ci/native-release/benchmark-generator.test.mjs
+          node --test candidate/ci/native-release/alpha-release.test.mjs
           pwsh -File candidate/ci/native-release/Test-BenchmarkMath.ps1
           pwsh -File candidate/ci/native-release/Test-PackNative.ps1
           dotnet test candidate/tests/Engine.Tests -p:BenchmarkInstrumentation=true --filter FullyQualifiedName~BenchmarkInstrumentationTests --verbosity quiet
           pwsh -File candidate/ci/native-release/Enable-BaselineInstrumentation.ps1 -BaselineRoot baseline
-          pwsh -File candidate/ci/native-release/Rename-BaselineNames.ps1 -BaselineRoot baseline
       - name: Publish both comparison arms on the same runner
         run: |
           dotnet publish baseline/cli -p:BenchmarkInstrumentation=true -c Release -r linux-x64 -p:PublishAot=true -p:PublishTrimmed=true -p:OptimizationPreference=Size -p:StackTraceSupport=false -p:ILLinkTreatWarningsAsErrors=true -p:IlcTreatWarningsAsErrors=true -p:NuGetLockFilePath=obj/packages.native.lock.json -o artifacts/baseline

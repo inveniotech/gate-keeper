@@ -12,8 +12,10 @@ internal static class ScanCli
     internal static void Configure(Command command, TextWriter output, TextWriter errors, string root)
     {
         var json = new Option<bool>("--json") { Description = "Writes Gate-Keeper evidence JSON to standard output" };
+        var sarif = new Option<string?>("--sarif-output") { Description = "Writes SARIF to a new file at the specified path" };
         var date = new Option<string?>("--evaluated-on") { Description = "The evaluation date in YYYY-MM-DD form" };
         command.Options.Add(json);
+        command.Options.Add(sarif);
         command.Options.Add(date);
         command.SetAction(async (parse, token) =>
         {
@@ -23,9 +25,27 @@ internal static class ScanCli
                 var input = prepared.Results;
                 var outcome = SeverityPolicy.Evaluate(input.Policy, input.Settings.FailOn);
                 foreach (var warning in input.Policy.Warnings) await errors.WriteLineAsync(warning.Message).ConfigureAwait(false);
-                if (parse.GetValue(json))
-                    await output.WriteAsync(Encoding.UTF8.GetString(ResultsWriter.Write(input with { Outcome = outcome }).Evidence)).ConfigureAwait(false);
-                else await WriteSummaryAsync(output, input with { Outcome = outcome }).ConfigureAwait(false);
+                var jsonRequested = parse.GetValue(json);
+                var sarifPath = parse.GetValue(sarif);
+                if (jsonRequested || sarifPath is not null)
+                {
+                    var documents = ResultsWriter.Write(input with { Outcome = outcome });
+                    if (sarifPath is not null)
+                    {
+                        try
+                        {
+                            await using var stream = File.Open(Path.GetFullPath(sarifPath, root), FileMode.CreateNew, FileAccess.Write);
+                            await stream.WriteAsync(documents.Sarif, token).ConfigureAwait(false);
+                        }
+                        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+                        {
+                            throw new EngineToolException("The scan could not create the SARIF file. Choose a new file in a writable directory.");
+                        }
+                    }
+                    if (jsonRequested)
+                        await output.WriteAsync(Encoding.UTF8.GetString(documents.Evidence)).ConfigureAwait(false);
+                }
+                if (!jsonRequested) await WriteSummaryAsync(output, input with { Outcome = outcome }).ConfigureAwait(false);
                 return (int)outcome;
             }
             catch (EngineToolException exception)
@@ -103,13 +123,25 @@ internal static class ScanCli
                 if (finding.Citation.NdpaSection is { } ndpa) text.Append(" NDPA ").Append(ndpa);
                 if (finding.Citation.GaidSection is { } gaid) text.Append(" GAID ").Append(gaid);
                 text.Append('\n');
+                AppendProcessorDetail(text, finding.Processor);
             }
         }
         foreach (var finding in input.Policy.History)
+        {
             text.Append(CultureInfo.InvariantCulture, $"History {finding.CommitId} {finding.Match.Path}:{finding.Match.Line}:{finding.Match.Column} {finding.Match.Severity.ToString().ToLowerInvariant()} {finding.Match.RuleId}: {finding.Match.Citation.Title}\n");
+            AppendProcessorDetail(text, finding.Match.Processor);
+        }
         text.Append(CultureInfo.InvariantCulture, $"Findings: {input.Policy.Findings.Count} work tree, {input.Policy.History.Count} history. Exit code: {(int)input.Outcome}.\n");
         if (!input.HistoryScanned) text.Append("A clean result does not mean git history was scanned.\n");
         await output.WriteAsync(text.ToString()).ConfigureAwait(false);
+    }
+
+    private static void AppendProcessorDetail(StringBuilder text, ProcessorInfo? processor)
+    {
+        if (processor is null) return;
+        text.Append("    Data categories: ").AppendJoin(", ", processor.DataCategories.Distinct(StringComparer.Ordinal)).Append('\n');
+        text.Append("    ").Append(processor.UsualRegion).Append('\n');
+        text.Append("    Integration reference detected. Confirm the categories of data actually sent, the service region and the applicable transfer basis for your deployment.\n");
     }
 
     private sealed class NoEmbeddedKeys : IPackKeyCatalogue

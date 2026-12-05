@@ -12,7 +12,13 @@ internal static class DoctorCli
         var command = new Command("doctor", "Checks configuration, rule packs, Git and output access without scanning source");
         var date = new Option<string?>("--evaluated-on") { Description = "The evaluation date in YYYY-MM-DD form" };
         var destination = new Option<string>("--output") { Description = "The repository-relative output directory to check", DefaultValueFactory = _ => ".gatekeeper" };
+        var licence = new Option<string?>("--licence")
+        {
+            Description = "The path to the licence file to locate",
+            HelpName = "path",
+        };
         command.Options.Add(date);
+        command.Options.Add(licence);
         command.Options.Add(destination);
         command.SetAction(async (parse, token) =>
         {
@@ -56,7 +62,13 @@ internal static class DoctorCli
             catch (EngineToolException exception) { await errors.WriteLineAsync(exception.Message).ConfigureAwait(false); failed = true; }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             { await errors.WriteLineAsync("The output directory is not writable. Choose a writable repository-relative --output directory or repair its permissions, then run doctor again.").ConfigureAwait(false); failed = true; }
-            await output.WriteLineAsync("licence: not checked; licence verification is not in this build").ConfigureAwait(false);
+            var source = LicenceDiscovery.Find(parse.GetValue(licence), Environment.GetEnvironmentVariable, File.Exists,
+                OperatingSystem.IsWindows());
+            await output.WriteLineAsync($"licence source: {source.Name}").ConfigureAwait(false);
+            if (source.MissingFile)
+            {
+                await errors.WriteLineAsync("The licence file could not be found. Check the selected path and its permissions, then run doctor again.").ConfigureAwait(false);
+            }
             return failed ? (int)ExitOutcome.ToolError : (int)ExitOutcome.Pass;
         });
         return command;

@@ -2,7 +2,7 @@
   "name": "gate-keeper-docs-data",
   "version": "0.2.0",
   "packVersion": "2026.11.0",
-  "schemasVersion": "2.0.0",
+  "schemasVersion": "2.1.0",
   "files": [
     {
       "path": "citations.json",
@@ -10,43 +10,43 @@
     },
     {
       "path": "cli/baseline.md",
-      "sha256": "adf87f4d2f368330e6d99caf6c9e17894a5ec5cff38eca72ba398ab32e6ee165"
+      "sha256": "570ec2d3d3faee674582df38f68d1461f91f935e4bc1cb54a885eb82e5b0835a"
     },
     {
       "path": "cli/doctor.md",
-      "sha256": "6af4f20c5c5f36c8e0d3587898736796177e8cd10489aa0a9c169bbadd8c1127"
+      "sha256": "b97447e347e2c2364c0f4126ebcdf757cbfc5126f36e06f8472cacdaeb24ca9c"
     },
     {
       "path": "cli/index.md",
-      "sha256": "646f5290b3e2124ff347b076a7b97b2bdd3a19c2686abb8dcfb894483780d6dc"
+      "sha256": "3bae993a9e3d79a560308170b8f04f7571bc97a9a83585c7c7722baf82aef9a3"
     },
     {
       "path": "cli/init.md",
-      "sha256": "342412fd5d8fd5a26b69038512dbd53af564e768cccfb186556b1e13307cdba9"
+      "sha256": "48479449979c40a126748d11c1928d408f9ec3c9db27cf5fbb2ad07adb130929"
     },
     {
       "path": "cli/scaffold-consent.md",
-      "sha256": "06f58ea29724c8caf12f4d54426df90acff1c488346fca9dbaaf32bf0de81166"
+      "sha256": "8262c34c570f951614fb34b616f9de097fc1e7fa0216fe932102e0c2f49039b8"
     },
     {
       "path": "cli/scaffold.md",
-      "sha256": "b0294dbd8a1115a7abeb096c55f8da867611cbc83c356eaf2c82f072f8d8667f"
+      "sha256": "afd9fe75bc7d369f72092496556866ddef986fabd62d74d614b0e5811ca54474"
     },
     {
       "path": "cli/scan.md",
-      "sha256": "6901d899b2afd4a8141ad98249f205660b2894610cdbbc0061f576e0f2ea1642"
+      "sha256": "f8e54322deaed40e49da97d5af42ca85ef71885472e592de852f0be96456ecd4"
     },
     {
       "path": "cli/support-bundle.md",
-      "sha256": "dd89decf205f81b9aa214e00dd46169d61e6747017ade19f62645c88a553aeda"
+      "sha256": "32eeca642eef278f8efd50e3cc9053a4cc301c1db1c4e1787c0d10caecc1e3ea"
     },
     {
       "path": "cli/version.md",
-      "sha256": "ff675ca4fd1436119080d8cd4027458a224220e353fb90106ba97dbc8ae8d1e9"
+      "sha256": "7bb935d587a2bf31fcf788c9d6f2dde19b758b34af5fda9964c628de7d27f9b2"
     },
     {
       "path": "rules.json",
-      "sha256": "a5e9fb5aa171fef6ccf7f460f69bbeca9527d4e69f704a2851bc8de841f19581"
+      "sha256": "d2c9e2658f981cec609e12974ef851d36d21c599a2bc15a792a4d38738648bcc"
     },
     {
       "path": "rules/bvn.md",
@@ -70,15 +70,15 @@
     },
     {
       "path": "rules/processors.md",
-      "sha256": "427da608ce78f102ed4deed226c1bae8d6087dc695ce7e21c28ec7ce9c313830"
+      "sha256": "d6644e7c0824494f02876b842a862699714f0e5a8ad1988ba733015648fede0d"
     },
     {
       "path": "schemas/VERSION",
-      "sha256": "c28fcca53637bc88e124af1725df13cb98c69dedefd62fb3cdbe1cdb6b760624"
+      "sha256": "c89b87c262e9d5ffd20e73aac74a1772adcc9f5a21682cc33adcf5086e5fef5c"
     },
     {
       "path": "schemas/gk-results.schema.json",
-      "sha256": "31385943e1585be93038f16df3a83aa86854966c51dab20e7f9d36b760e532f1"
+      "sha256": "86236c4afd5f77d789ab5971fd85afcb5e2f053357092f496bb9e973d012664b"
     },
     {
       "path": "schemas/rulepack.schema.json",
@@ -86,7 +86,7 @@
     },
     {
       "path": "schemas/sarif-profile.schema.json",
-      "sha256": "fbadd8f652f591f29b0047c6f67adc3653d00bae4403dd0964b78761db601594"
+      "sha256": "572df8a383d9aa03a5520dd43caaa2a1e79632956683ae7baa7828744eac298f"
     }
   ]
 }
