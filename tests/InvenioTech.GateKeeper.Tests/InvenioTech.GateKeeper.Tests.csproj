@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/Licensing/InvenioTech.Licensing.csproj" />
     <ProjectReference Include="..\..\cli\InvenioTech.GateKeeper.Cli.csproj" />
     <ProjectReference Include="..\..\src\Engine\InvenioTech.GateKeeper.Engine.csproj" />
   </ItemGroup>
