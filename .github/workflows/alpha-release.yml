@@ -34,8 +34,12 @@ jobs:
     if: github.event_name == 'push'
     needs: validate
     uses: ./.github/workflows/native-release.yml
+  docs-data:
+    if: github.event_name == 'push'
+    needs: validate
+    uses: ./.github/workflows/build-docs-data.yml
   release:
-    needs: build
+    needs: [build, docs-data]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -52,6 +56,10 @@ jobs:
         with:
           pattern: native-*
           path: artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: gate-keeper-docs-data
+          path: release-docs
       - name: Verify and assemble all eight native archives
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -71,7 +79,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release create "$RELEASE_TAG" release/*.zip release/*.tar.gz release/SHA256SUMS \
+          gh release create "$RELEASE_TAG" release/*.zip release/*.tar.gz release/SHA256SUMS release-docs/gate-keeper-docs-data.zip \
             --verify-tag --draft --prerelease --latest=false \
             --title "Gate-Keeper ${RELEASE_TAG#cli-v}" --notes-file release/release-notes.md
           gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
