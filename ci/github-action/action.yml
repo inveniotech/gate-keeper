@@ -1,0 +1,83 @@
+name: Gate-Keeper scan
+description: Scan a checked-out repository with a pinned, verified Gate-Keeper command-line interface.
+inputs:
+  version:
+    description: Exact CLI release version without the cli-v prefix.
+    required: true
+  release-public-key:
+    description: Independently trusted Ed25519 release verification key in PEM format.
+    required: true
+  evaluated-on:
+    description: Evaluation date in YYYY-MM-DD form.
+    required: true
+  upload-sarif:
+    description: Enable code scanning upload when the repository and workflow token support it.
+    default: 'false'
+  artefact-name:
+    description: Name of the Gate-Keeper evidence artefact.
+    default: gatekeeper-evidence
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 26
+    - name: Prepare Gate-Keeper installation
+      id: prepare
+      shell: pwsh
+      env:
+        GK_VERSION: ${{ inputs.version }}
+        GK_PUBLIC_KEY: ${{ inputs.release-public-key }}
+        GK_EVALUATED_ON: ${{ inputs.evaluated-on }}
+      run: node (Join-Path $env:GITHUB_ACTION_PATH 'run.mjs') prepare
+    - uses: actions/cache/restore@v4
+      id: cache
+      with:
+        path: ${{ steps.prepare.outputs.assets }}
+        key: ${{ steps.prepare.outputs.cache-key }}
+    - name: Verify and install Gate-Keeper
+      id: install
+      shell: pwsh
+      env:
+        GK_VERSION: ${{ inputs.version }}
+        GK_PUBLIC_KEY: ${{ inputs.release-public-key }}
+        GK_DIRECTORY: ${{ steps.prepare.outputs.directory }}
+        GK_ASSETS: ${{ steps.prepare.outputs.assets }}
+        GK_CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+      run: node (Join-Path $env:GITHUB_ACTION_PATH 'run.mjs') install
+    - uses: actions/cache/save@v4
+      if: steps.cache.outputs.cache-hit != 'true'
+      with:
+        path: ${{ steps.prepare.outputs.assets }}
+        key: ${{ steps.prepare.outputs.cache-key }}
+    - name: Scan the repository
+      id: scan
+      shell: pwsh
+      env:
+        GK_DIRECTORY: ${{ steps.prepare.outputs.directory }}
+        GK_BINARY: ${{ steps.install.outputs.binary }}
+        GK_EVALUATED_ON: ${{ inputs.evaluated-on }}
+      run: node (Join-Path $env:GITHUB_ACTION_PATH 'run.mjs') scan
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artefact-name }}
+        path: ${{ steps.scan.outputs.evidence }}
+        if-no-files-found: error
+    - name: Upload results to GitHub code scanning
+      id: sarif
+      if: inputs.upload-sarif == 'true'
+      continue-on-error: true
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif }}
+    - name: Report code scanning availability
+      if: steps.sarif.outcome == 'failure'
+      shell: pwsh
+      run: |
+        Write-Warning 'Gate-Keeper could not upload SARIF. Check that code scanning is enabled and the workflow has permission to upload. Evidence is available in the job artefacts.'
+    - name: Enforce the scan outcome
+      if: ${{ !cancelled() && steps.scan.outputs.exit-code == '1' }}
+      shell: pwsh
+      run: |
+        Write-Error 'Gate-Keeper found policy violations.'
+        exit 1

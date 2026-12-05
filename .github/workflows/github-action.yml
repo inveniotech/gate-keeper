@@ -1,0 +1,37 @@
+name: GitHub Action checks
+on:
+  pull_request:
+    paths:
+      - .github/workflows/github-action.yml
+      - ci/github-action/**
+      - ci/native-release/install.mjs
+      - cli/**
+      - tests/Cli.Tests/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.403'
+      - run: node --test ci/github-action/run.test.mjs ci/native-release/install.test.mjs
+      - run: dotnet restore --locked-mode
+      - run: dotnet test tests/Cli.Tests --no-restore
+      - run: node --test ci/github-action/scan.integration.test.mjs
+        env:
+          GATEKEEPER_TEST_BINARY: cli/bin/Debug/net10.0/gatekeeper
+      - run: node ci/github-action/stage.mjs action-mirror
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gatekeeper-action-mirror
+          path: action-mirror
+          if-no-files-found: error

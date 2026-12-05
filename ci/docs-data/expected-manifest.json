@@ -18,7 +18,7 @@
     },
     {
       "path": "cli/index.md",
-      "sha256": "7bf400f089928655c9462d167b4c03885f4ea14bc7dcc83e75042bfe6f4620b3"
+      "sha256": "3bae993a9e3d79a560308170b8f04f7571bc97a9a83585c7c7722baf82aef9a3"
     },
     {
       "path": "cli/init.md",
@@ -34,7 +34,7 @@
     },
     {
       "path": "cli/scan.md",
-      "sha256": "95559166228b54b1166a5edd39b0f60efb04edf902ac0da7b956718d4a22dd71"
+      "sha256": "f8e54322deaed40e49da97d5af42ca85ef71885472e592de852f0be96456ecd4"
     },
     {
       "path": "cli/support-bundle.md",
