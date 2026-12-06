@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -53,7 +54,35 @@ for (const sample of samples) {
         assert.equal(result.status, 0, result.stderr);
         assert.match(await readFile(outputs, 'utf8'), new RegExp(`^exit-code=${expected}$`, 'm'));
         assert.match(await readFile(summary, 'utf8'), expected ? /Policy violations/ : /Passed/);
-        const evidence = JSON.parse(await readFile(join(resultDirectory, 'results.gk.json'), 'utf8'));
+        const evidencePath = join(resultDirectory, 'results.gk.json');
+        const evidenceBytes = await readFile(evidencePath);
+        const evidence = JSON.parse(evidenceBytes);
+        const digest = createHash('sha256').update(evidenceBytes).digest('hex');
+        const publish = (command, env) => spawnSync(process.execPath, [runner, command], {
+          encoding: 'utf8',
+          env: { ...process.env, GK_EVIDENCE: evidencePath, GITHUB_OUTPUT: outputs, ...env },
+        });
+        const witness = publish('witness');
+        assert.equal(witness.status, 0, witness.stderr);
+        assert.match(witness.stdout, new RegExp(`^${digest}  results\\.gk\\.json\\r?\\n$`));
+        assert.equal(await readFile(`${evidencePath}.sha256`, 'utf8'), `${digest}  results.gk.json\n`);
+        assert.ok((await readFile(outputs, 'utf8')).includes(`sidecar=${evidencePath}.sha256\n`));
+
+        const folder = join(temporary, 'mounted evidence');
+        const ref = expected === 1 ? 'refs/pull/42/merge' : 'refs/heads/feature/example';
+        const copied = publish('copy-evidence', { GK_EVIDENCE_FOLDER: folder, GITHUB_REF: ref });
+        assert.equal(copied.status, 0, copied.stderr);
+        const storedName = '2026-11-01-norev.gk.json';
+        const storedPath = join(folder, 'synthetic', 'sample',
+          ...(expected === 1 ? ['prs', '42'] : ['feature', 'example']), storedName);
+        assert.deepEqual(await readFile(storedPath), evidenceBytes);
+        assert.equal(await readFile(`${storedPath}.sha256`, 'utf8'), `${digest}  ${storedName}\n`);
+        if (expected === 1) {
+          const failed = publish('copy-evidence', { GK_EVIDENCE_FOLDER: evidencePath, GITHUB_REF: ref });
+          assert.equal(failed.status, 1);
+          assert.match(failed.stderr, /after three attempts/);
+          assert.deepEqual(await readFile(evidencePath), evidenceBytes);
+        }
         const sarif = JSON.parse(await readFile(join(resultDirectory, 'results.sarif'), 'utf8'));
         assert.equal(evidence.exitCode, expected);
         assert.equal(evidence.findings.length > 0, Boolean(expected));
