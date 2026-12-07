@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+    persistCredentials: false
+
+  - task: UseNode@1
+    inputs:
+      version: '26.x'
+
+  - bash: |
+      set -eu
+      : "${GATEKEEPER_CLI_VERSION:?Set GATEKEEPER_CLI_VERSION to an exact signed release version.}"
+      : "${GATEKEEPER_RELEASE_PUBLIC_KEY:?Set GATEKEEPER_RELEASE_PUBLIC_KEY to the trusted public key.}"
+      : "${GATEKEEPER_EVALUATED_ON:?Set GATEKEEPER_EVALUATED_ON to an evaluation date.}"
+      work=$(mktemp -d)
+      trap 'rm -rf -- "$work"' EXIT
+
+      printf '%s\n' "$GATEKEEPER_RELEASE_PUBLIC_KEY" > "$work/release.pem"
+      node .ci/gatekeeper-install.mjs \
+        --version "$GATEKEEPER_CLI_VERSION" \
+        --public-key "$work/release.pem" \
+        --destination "$work/bin"
+
+      status=0
+      NO_COLOR=1 "$work/bin/gatekeeper" scan --json \
+        --evaluated-on "$GATEKEEPER_EVALUATED_ON" > "$work/results.gk.json" || status=$?
+      case "$status" in
+        0|1) ;;
+        *) exit "$status" ;;
+      esac
+      test -s "$work/results.gk.json"
+      (
+        cd "$work"
+        sha256sum results.gk.json > results.gk.json.sha256
+        cat results.gk.json.sha256
+      )
+      evidence="$BUILD_ARTIFACTSTAGINGDIRECTORY/gatekeeper-evidence"
+      mkdir "$evidence"
+      mv "$work/results.gk.json" "$work/results.gk.json.sha256" "$evidence/"
+      printf '%s\n' '##vso[task.setvariable variable=evidenceReady;isOutput=true;isReadOnly=true]true'
+      exit "$status"
+    name: gatekeeperScan
+    displayName: Scan with Gate-Keeper
+    workingDirectory: $(Build.SourcesDirectory)
+    env:
+      GATEKEEPER_CLI_VERSION: $(GATEKEEPER_CLI_VERSION)
+      GATEKEEPER_RELEASE_PUBLIC_KEY: $(GATEKEEPER_RELEASE_PUBLIC_KEY)
+      GATEKEEPER_EVALUATED_ON: $(GATEKEEPER_EVALUATED_ON)
+
+  - publish: $(Build.ArtifactStagingDirectory)/gatekeeper-evidence
+    artifact: gatekeeper-evidence
+    displayName: Publish Gate-Keeper evidence
+    condition: and(succeededOrFailed(), eq(variables['gatekeeperScan.evidenceReady'], 'true'))
