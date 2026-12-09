@@ -259,6 +259,8 @@ Input is a sequence of Unicode scalar values. Indexes, windows and the 64 KiB mi
 
 The `email` boundary carries its own neighbour sets (IQ-91). A rejected span is one whose character immediately before the shape is in the leading set, or whose character immediately after the shape is in the trailing set; the ends of the text count as boundaries. The leading set is ASCII letters, digits and `.`, `_`, `%`, `+`, `-`: keeping `.` on the leading side stops a shape from starting inside a longer local part after an internal dot, which is the partial-match weakness that blocked address detection on `alnum`. The trailing set is the leading set without `.`: a sentence-ending dot after the domain (`contact@ledger-ops.example.`) must not reject the whole match, while a trailing letter, digit, `_`, `%`, `+` or `-` still rejects it, because the span cut through a longer token. The value is an engine capability that landed in engine version 0.2.0, so a pack that carries `boundary: "email"` MUST set `minEngineVersion` to `0.2.0` or newer, and engines older than that refuse the pack.
 
+The email boundary also rejects a match immediately preceded by the case-insensitive `ssh://` scheme. The username and host in the URL authority are connection information. This leaves email matching in the URL path and in surrounding text unchanged.
+
 ### 7.6 Equivalence
 
 Every allowed shape is a regular language inside the October profile, and the P0-16 `NonBacktracking` measurements still apply to that language. .NET MAY use `NonBacktracking` as its implementation. The other adapters implement the shape directly, so they do not call the host backtracking engine and do not take a native RE2 dependency (rule 8, and the middleware zero-dependency rule).

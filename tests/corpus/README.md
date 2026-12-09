@@ -335,6 +335,8 @@ Regenerate this table with `node ci/rule-packs/build-detection.mjs --write`. Eve
 | `p2-email-reserved-domain-4` | No finding |
 | `p2-email-reserved-domain-5` | No finding |
 | `p2-email-sentence-dot-tail` | `pii.email` |
+| `p2-email-ssh-url-authority` | No finding |
+| `p2-email-ssh-url-path` | `pii.email` |
 | `p2-email-trailing-label-tail` | No finding |
 | `p2-nin-distant-label` | No finding |
 | `p2-nin-incidental-keyword` | No finding |

@@ -348,6 +348,13 @@ public sealed class MatcherEngine
             return false;
         }
 
+        const string sshScheme = "ssh://";
+        if (boundary == MatchBoundary.Email && start >= sshScheme.Length
+            && text.AsSpan(start - sshScheme.Length, sshScheme.Length).Equals(sshScheme, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
         var end = start + length;
 
         if (end >= text.Length)

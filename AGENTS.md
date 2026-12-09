@@ -111,10 +111,8 @@
 - Unless the repository specifies otherwise, use `<identifier>: <change>`, with the change written in lower case.
 - Examples: `CRAB-3648: add support for left aligned inputs`, `#123: add support for left aligned inputs`, `bg: fix null amount on save`.
 - Keep commit messages focused on the change and its relevant rationale. Use architectural decision records or other durable documentation for decisions that need to remain discoverable beyond the commit history.
-- Do not attribute commits or pull requests to Cursor. Do not add `Made-with: Cursor`, `Made with Cursor`, `Co-authored-by: Cursor`, `Co-authored-by: Cursor Agent <cursoragent@cursor.com>`, or any other trailer, footer, or line that names Cursor or `cursoragent@cursor.com`.
-- Do not pass `--trailer` to attach Cursor attribution, and do not set the commit author to Cursor.
-- A co-author trailer that names a person and does not mention Cursor may remain.
-- Do not attribute commits or pull requests to any other AI agent, such as OpenCode or Claude.
+- Do not attribute commits or pull requests to any AI agent. This applies to commit author metadata, trailers, footers and other attribution text.
+- Co-author trailers may name human contributors.
 
 #### Pull requests linked to issues
 

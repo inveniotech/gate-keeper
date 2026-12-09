@@ -599,6 +599,14 @@ class RuntimeMatcher:
                     if blocked(chars[at - 1] if at else ""):
                         at += 1
                         continue
+                    if (
+                        boundary == "email"
+                        and at >= 6
+                        and chars[at - 1] == "/"
+                        and "".join(chars[at - 6 : at]).lower() == "ssh://"
+                    ):
+                        at += 1
+                        continue
                     found = match_at(at)
                     if found is None or found[0] <= at:
                         at += 1

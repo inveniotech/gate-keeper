@@ -13,11 +13,11 @@ The error-level gate is `20 × false positives <= true positives + false positiv
 - `invenio.phone` version `2026.11.0`, SHA-256 `70ab566873b61f51057d73a21119588b5d626316b914c9da0bf5b1f41320dd19`.
 - `invenio.processors` version `2026.11.0`, SHA-256 `bf9aa868676396046facd6fa59e33e86ce1a62b60131a9e8f76c0957ee29d636`.
 
-Scanned 291 synthetic repositories. Rates are percentages; `n/a` means no denominator.
+Scanned 293 synthetic repositories. Rates are percentages; `n/a` means no denominator.
 
 rule id | expected | produced | matched | unexpected | precision | recall | error true positives | error false positives | warnings | notes | gate | error false-positive rate
 --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---
-(overall) | 185 | 185 | 185 | 0 | 100 | 100 | 143 | 0 | 0 | 42 | pass | 0
+(overall) | 186 | 186 | 186 | 0 | 100 | 100 | 144 | 0 | 0 | 42 | pass | 0
 pii.bvn | 16 | 16 | 16 | 0 | 100 | 100 | 16 | 0 | 0 | 0 | pass | 0
 pii.bvn.api | 2 | 2 | 2 | 0 | 100 | 100 | 2 | 0 | 0 | 0 | pass | 0
 pii.bvn.configuration | 3 | 3 | 3 | 0 | 100 | 100 | 3 | 0 | 0 | 0 | pass | 0
@@ -27,7 +27,7 @@ pii.bvn.field.migration | 3 | 3 | 3 | 0 | 100 | 100 | 3 | 0 | 0 | 0 | pass | 0
 pii.bvn.fixture | 2 | 2 | 2 | 0 | 100 | 100 | 2 | 0 | 0 | 0 | pass | 0
 pii.bvn.log | 2 | 2 | 2 | 0 | 100 | 100 | 2 | 0 | 0 | 0 | pass | 0
 pii.bvn.migration | 1 | 1 | 1 | 0 | 100 | 100 | 1 | 0 | 0 | 0 | pass | 0
-pii.email | 14 | 14 | 14 | 0 | 100 | 100 | 14 | 0 | 0 | 0 | pass | 0
+pii.email | 15 | 15 | 15 | 0 | 100 | 100 | 15 | 0 | 0 | 0 | pass | 0
 pii.email.api | 1 | 1 | 1 | 0 | 100 | 100 | 1 | 0 | 0 | 0 | pass | 0
 pii.email.configuration | 2 | 2 | 2 | 0 | 100 | 100 | 2 | 0 | 0 | 0 | pass | 0
 pii.email.fixture | 2 | 2 | 2 | 0 | 100 | 100 | 2 | 0 | 0 | 0 | pass | 0

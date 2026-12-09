@@ -159,6 +159,8 @@ public final class RuntimeMatcher {
                 Part first = rule.parts.get(0);
                 if (first.min > 0 && first.alternatives.isEmpty() && !first.accepts(chars[at])) { at++; continue; }
                 if (neighbour(at > 0 ? chars[at - 1] : -1, boundary, false)) { at++; continue; }
+                if (boundary.equals("email") && at >= SSH_SCHEME.length && chars[at - 1] == '/'
+                    && equalsAt(chars, at - SSH_SCHEME.length, SSH_SCHEME, true)) { at++; continue; }
                 ShapeMatch found = walk(rule.parts, chars, 0, at, memo, runs);
                 if (found == null || found.end <= at) { at++; continue; }
                 int start = found.emitStart >= 0 ? found.emitStart : at, length = found.emitStart >= 0 ? found.emitLength : found.end - at;
@@ -350,6 +352,8 @@ public final class RuntimeMatcher {
         for (int i = 0; i < word.length; i++) if ((folded ? fold(text[at + i]) : text[at + i]) != (folded ? fold(word[i]) : word[i])) return false;
         return true;
     }
+    private static final int[] SSH_SCHEME = "ssh://".codePoints().toArray();
+
     // The email boundary is asymmetric (IQ-91): a leading '.' blocks a match, but a trailing '.' does not.
     private static boolean neighbour(int c, String boundary, boolean trailing) {
         if (boundary.equals("digit")) return digit(c);

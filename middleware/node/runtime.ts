@@ -267,6 +267,8 @@ export class RuntimeMatcher {
           const first = p.shape[0]!;
           if (first.min > 0 && (first.class === 'digit' ? !digit(chars[at]) : first.class === 'alnum' ? !alnum(chars[at]) : false)) { at++; continue; }
           if (leading(chars[at - 1])) { at++; continue; }
+          if (p.boundary === 'email' && at >= 6 && chars[at - 1] === '/'
+            && fold(chars.slice(at - 6, at).join('')) === 'ssh://') { at++; continue; }
           const found = shapeAt(at);
           if (!found || found.end <= at) { at++; continue; }
           const start = found.emitStart ?? at; const length = found.emitLength ?? found.end - at;
