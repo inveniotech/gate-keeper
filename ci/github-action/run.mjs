@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { spawnSync } from 'node:child_process';
 import { createHash, createPublicKey } from 'node:crypto';
-import { appendFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { appendFile, lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { downloadAsset, installRelease } from '../native-release/install.mjs';
 
@@ -40,6 +40,63 @@ function parseDocument(text, kind) {
 
 async function output(name, value) {
   await appendFile(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
+}
+
+function sinkSegments(value) {
+  const segments = value?.split('/');
+  if (!segments?.length || segments.some(segment => !segment || segment === '.' || segment === '..'
+    || /[\s\\:\x00-\x1f\x7f]/.test(segment)
+    || (process.platform === 'win32' && (/[<>"|?*]|\.$/.test(segment)
+      || /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(segment))))) {
+    throw new Error('Use a repository identity and Git ref that can be stored under the evidence folder.');
+  }
+  return segments;
+}
+
+async function copyEvidence(root, ref, bytes, digest) {
+  const { repository, evaluatedOn } = parseDocument(bytes, 'evidence');
+  const revision = repository?.revision;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(evaluatedOn) || !/^(?:[a-f0-9]{40})?$/.test(revision)) {
+    throw new Error('The evidence needs an evaluation date and a valid revision to be copied.');
+  }
+  const pull = /^refs\/pull\/([1-9][0-9]*)\/merge$/.exec(ref);
+  if (!pull && !ref?.startsWith('refs/heads/')) {
+    throw new Error('Run the folder copy on a branch or pull request ref.');
+  }
+  const location = pull ? ['prs', pull[1]] : sinkSegments(ref.slice('refs/heads/'.length));
+  const segments = [...sinkSegments(repository.id), ...location];
+  const name = `${evaluatedOn}-${revision || 'norev'}.gk.json`;
+  const line = `${digest}  ${name}\n`;
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      let destination = resolve(root);
+      await mkdir(destination, { recursive: true });
+      for (const segment of segments) {
+        destination = join(destination, segment);
+        await mkdir(destination).catch(error => { if (error.code !== 'EEXIST') throw error; });
+        if (!(await lstat(destination)).isDirectory()) throw new Error('Expected a directory.');
+      }
+      const staging = await mkdtemp(join(destination, '.gatekeeper-'));
+      const storedEvidence = join(destination, name);
+      const storedSidecar = `${storedEvidence}.sha256`;
+      try {
+        await writeFile(join(staging, name), bytes);
+        await writeFile(join(staging, `${name}.sha256`), line);
+        await rename(join(staging, name), storedEvidence);
+        await rename(join(staging, `${name}.sha256`), storedSidecar);
+        if (!(await readFile(storedEvidence)).equals(bytes) || await readFile(storedSidecar, 'utf8') !== line) {
+          throw new Error('The stored evidence pair changed during publication.');
+        }
+      } finally {
+        await rm(staging, { recursive: true, force: true });
+      }
+      process.stdout.write(line);
+      return;
+    } catch {
+      if (attempt === 3) throw new Error('Gate-Keeper could not copy evidence after three attempts. Check the evidence folder and its permissions.');
+    }
+  }
 }
 
 async function main(command) {
@@ -86,6 +143,21 @@ async function main(command) {
     await output('binary', installed);
     return;
   }
+  if (command === 'witness' || command === 'copy-evidence') {
+    const { GK_EVIDENCE, GK_EVIDENCE_FOLDER, GITHUB_REF } = process.env;
+    const bytes = await readFile(GK_EVIDENCE);
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    if (command === 'copy-evidence') {
+      await copyEvidence(GK_EVIDENCE_FOLDER, GITHUB_REF, bytes, digest);
+      return;
+    }
+    const sidecar = `${GK_EVIDENCE}.sha256`;
+    const line = `${digest}  ${basename(GK_EVIDENCE)}\n`;
+    await writeFile(sidecar, line);
+    process.stdout.write(line);
+    await output('sidecar', sidecar);
+    return;
+  }
   if (command !== 'scan') throw new Error('Unknown Gate-Keeper Action operation.');
   const sarifPath = join(GK_DIRECTORY, 'results.sarif');
   const result = spawnSync(GK_BINARY, ['scan', '--json', '--sarif-output', sarifPath, '--evaluated-on', GK_EVALUATED_ON], {
@@ -106,6 +178,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try { await main(...process.argv.slice(2)); }
   catch (error) {
     console.error(error.code ? 'Gate-Keeper Action setup or file access failed.' : error.message);
-    process.exitCode = 2;
+    process.exitCode = process.argv[2] === 'witness' || process.argv[2] === 'copy-evidence' ? 1 : 2;
   }
 }
