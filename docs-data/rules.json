@@ -486,6 +486,16 @@
         },
         {
           "kind": "near-miss",
+          "name": "p2-email-ssh-url-authority",
+          "path": "src/context.ts"
+        },
+        {
+          "kind": "positive",
+          "name": "p2-email-ssh-url-path",
+          "path": "src/context.ts"
+        },
+        {
+          "kind": "near-miss",
           "name": "p2-email-trailing-label-tail",
           "path": "src/context.ts"
         }
@@ -493,7 +503,7 @@
       "exceptionGuidance": "Remove unnecessary personal data or mask it before use. Record a justified exception through the existing configuration if retention is necessary.",
       "family": "invenio.email",
       "identifier": "pii.email",
-      "limits": "The local part is 1–64 ASCII letters, digits or dot, underscore, percent, plus and hyphen. The domain prefix is 1–64 letters, digits, hyphens or dots and ends in a dot plus a 2–24-letter suffix. This is a detection shape, not full RFC mailbox validation: quoted local parts, internationalised addresses and longer domains are unsupported, and punctuation within a shaped address can be permissive. The email boundary keeps the span inside a longer token: a match cannot start after a punctuation neighbour inside the local part (the oversized-local-part guard), while a sentence-ending dot after the domain does not reject a match. Reserved documentation domains and their subdomains are excluded; the existing synthetic .example corpus domain remains a positive. Public contact and role addresses still require contextual review.",
+      "limits": "The local part is 1–64 ASCII letters, digits or dot, underscore, percent, plus and hyphen. The domain prefix is 1–64 letters, digits, hyphens or dots and ends in a dot plus a 2–24-letter suffix. This is a detection shape, not full RFC mailbox validation: quoted local parts, internationalised addresses and longer domains are unsupported, and punctuation within a shaped address can be permissive. The email boundary keeps the span inside a longer token: a match cannot start after a punctuation neighbour inside the local part (the oversized-local-part guard), while a sentence-ending dot after the domain does not reject a match. An email-shaped username and host immediately after the SSH URL scheme are ignored, including when the URL has a port. Email addresses in the URL path are still reported. Reserved documentation domains and their subdomains are excluded; the existing synthetic .example corpus domain remains a positive. Public contact and role addresses still require contextual review.",
       "referencePage": "rules/email.md",
       "remediation": "Remove unnecessary addresses from fixtures and configuration, replace them with generated test data, and mask addresses in diagnostics. Use the existing justified-exception configuration for deliberately retained public contacts.",
       "severity": "error",
