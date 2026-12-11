@@ -1,0 +1,9 @@
+[
+  {
+    "ruleId": "pii.email",
+    "path": "src/context.ts",
+    "line": 1,
+    "column": 25,
+    "triage": "true-positive"
+  }
+]
