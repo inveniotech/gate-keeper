@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# cspell:words mktemp COLOR esac ARTIFACTSTAGINGDIRECTORY setvariable
 pool:
   vmImage: ubuntu-latest
 
