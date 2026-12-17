@@ -349,6 +349,10 @@ public sealed class MatcherEngine
         }
 
         var end = start + length;
+        if (boundary == MatchBoundary.Email && IsNonEmailContext(text, start, end))
+        {
+            return false;
+        }
 
         if (end >= text.Length)
         {
@@ -358,6 +362,52 @@ public sealed class MatcherEngine
         return boundary == MatchBoundary.Email
             ? !IsEmailTrailingNeighbour(text[end])
             : !IsBoundaryNeighbour(text[end], boundary);
+    }
+
+    private static bool IsNonEmailContext(string text, int start, int end)
+    {
+        if (text.AsSpan(start, end - start).Contains(".@", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        if (start > 0 && text[start - 1] == '/')
+        {
+            var prefix = text.AsSpan(0, start);
+            return prefix.EndsWith("ssh://", StringComparison.OrdinalIgnoreCase)
+                || prefix.EndsWith("https://", StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (start > 0 && text[start - 1] == ':')
+        {
+            var userStart = start - 1;
+            while (userStart > 0 && (IsBoundaryNeighbour(text[userStart - 1], MatchBoundary.Email)
+                || text[userStart - 1] == '~'))
+            {
+                userStart--;
+            }
+
+            if (text.AsSpan(0, userStart).EndsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        if (end >= text.Length || text[end] != ':')
+        {
+            return false;
+        }
+
+        var pathEnd = end + 1;
+        var hasSlash = false;
+        while (pathEnd < text.Length && (IsBoundaryNeighbour(text[pathEnd], MatchBoundary.Email)
+            || text[pathEnd] is '/' or '~'))
+        {
+            hasSlash |= text[pathEnd] == '/';
+            pathEnd++;
+        }
+
+        return hasSlash || text.AsSpan(end + 1, pathEnd - end - 1).EndsWith(".git", StringComparison.Ordinal);
     }
 
     private static bool IsBoundaryNeighbour(char character, MatchBoundary boundary)

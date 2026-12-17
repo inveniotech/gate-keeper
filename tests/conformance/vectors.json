@@ -4091,6 +4091,66 @@
       "redacted": "const identifier = \"32826314843\";\n"
     },
     {
+      "name": "p2-email-colon-after-address/src/context.ts",
+      "path": "src/context.ts",
+      "text": "Contact amaka.ogbonna-42@ledger-ops.example: use the support form.\n",
+      "expected": [
+        {
+          "ruleId": "pii.email",
+          "severity": "error",
+          "line": 1,
+          "column": 9,
+          "start": 8,
+          "length": 35
+        }
+      ],
+      "runtimeExpected": [
+        {
+          "ruleId": "pii.email",
+          "category": "pii.email",
+          "severity": "error",
+          "start": 8,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.api",
+          "category": "pii.in-api-models",
+          "severity": "error",
+          "start": 8,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.configuration",
+          "category": "pii.in-configuration",
+          "severity": "error",
+          "start": 8,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.fixture",
+          "category": "pii.in-fixtures",
+          "severity": "error",
+          "start": 8,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.migration",
+          "category": "pii.in-migrations",
+          "severity": "error",
+          "start": 8,
+          "length": 35
+        }
+      ],
+      "classification": {
+        "ruleId": "pii.email",
+        "category": "pii.email",
+        "severity": "error",
+        "start": 8,
+        "length": 35
+      },
+      "redacted": "Contact [REDACTED:pii.email]: use the support form.\n"
+    },
+    {
       "name": "p2-email-dotnet-source/src/example.cs",
       "path": "src/example.cs",
       "text": "var email = \"amaka.ogbonna-42@ledger-ops.example\";\n",
@@ -4149,6 +4209,154 @@
         "length": 35
       },
       "redacted": "var email = \"[REDACTED:pii.email]\";\n"
+    },
+    {
+      "name": "p2-email-https-url-credentials/src/context.ts",
+      "path": "src/context.ts",
+      "text": "const remote = \"HTTPS://service:amaka.ogbonna-42@ledger-ops.example:8443/team/repository.git\";\n",
+      "expected": [],
+      "runtimeExpected": [
+        {
+          "ruleId": "pii.email.api",
+          "category": "pii.in-api-models",
+          "severity": "error",
+          "start": 32,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.configuration",
+          "category": "pii.in-configuration",
+          "severity": "error",
+          "start": 32,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.fixture",
+          "category": "pii.in-fixtures",
+          "severity": "error",
+          "start": 32,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.migration",
+          "category": "pii.in-migrations",
+          "severity": "error",
+          "start": 32,
+          "length": 35
+        }
+      ],
+      "classification": {
+        "ruleId": "pii.email.api",
+        "category": "pii.in-api-models",
+        "severity": "error",
+        "start": 32,
+        "length": 35
+      },
+      "redacted": "const remote = \"HTTPS://service:[REDACTED:pii.email.api]:8443/team/repository.git\";\n"
+    },
+    {
+      "name": "p2-email-https-url-path/src/context.ts",
+      "path": "src/context.ts",
+      "text": "const url = \"https://host/amaka.ogbonna-42@ledger-ops.example\";\n",
+      "expected": [
+        {
+          "ruleId": "pii.email",
+          "severity": "error",
+          "line": 1,
+          "column": 27,
+          "start": 26,
+          "length": 35
+        }
+      ],
+      "runtimeExpected": [
+        {
+          "ruleId": "pii.email",
+          "category": "pii.email",
+          "severity": "error",
+          "start": 26,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.api",
+          "category": "pii.in-api-models",
+          "severity": "error",
+          "start": 26,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.configuration",
+          "category": "pii.in-configuration",
+          "severity": "error",
+          "start": 26,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.fixture",
+          "category": "pii.in-fixtures",
+          "severity": "error",
+          "start": 26,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.migration",
+          "category": "pii.in-migrations",
+          "severity": "error",
+          "start": 26,
+          "length": 35
+        }
+      ],
+      "classification": {
+        "ruleId": "pii.email",
+        "category": "pii.email",
+        "severity": "error",
+        "start": 26,
+        "length": 35
+      },
+      "redacted": "const url = \"https://host/[REDACTED:pii.email]\";\n"
+    },
+    {
+      "name": "p2-email-https-url-username/src/context.ts",
+      "path": "src/context.ts",
+      "text": "const remote = \"https://amaka.ogbonna-42@ledger-ops.example/repository.git\";\n",
+      "expected": [],
+      "runtimeExpected": [
+        {
+          "ruleId": "pii.email.api",
+          "category": "pii.in-api-models",
+          "severity": "error",
+          "start": 24,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.configuration",
+          "category": "pii.in-configuration",
+          "severity": "error",
+          "start": 24,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.fixture",
+          "category": "pii.in-fixtures",
+          "severity": "error",
+          "start": 24,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.migration",
+          "category": "pii.in-migrations",
+          "severity": "error",
+          "start": 24,
+          "length": 35
+        }
+      ],
+      "classification": {
+        "ruleId": "pii.email.api",
+        "category": "pii.in-api-models",
+        "severity": "error",
+        "start": 24,
+        "length": 35
+      },
+      "redacted": "const remote = \"https://[REDACTED:pii.email.api]/repository.git\";\n"
     },
     {
       "name": "p2-email-jvm-source/src/example.kt",
@@ -4396,6 +4604,94 @@
       "redacted": "const email = \"amaka.ogbonna-42@mail.localhost\";\n"
     },
     {
+      "name": "p2-email-scp-git-file/src/context.ts",
+      "path": "src/context.ts",
+      "text": "const remote = \"amaka.ogbonna-42@ledger-ops.example:repository.git\";\n",
+      "expected": [],
+      "runtimeExpected": [
+        {
+          "ruleId": "pii.email.api",
+          "category": "pii.in-api-models",
+          "severity": "error",
+          "start": 16,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.configuration",
+          "category": "pii.in-configuration",
+          "severity": "error",
+          "start": 16,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.fixture",
+          "category": "pii.in-fixtures",
+          "severity": "error",
+          "start": 16,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.migration",
+          "category": "pii.in-migrations",
+          "severity": "error",
+          "start": 16,
+          "length": 35
+        }
+      ],
+      "classification": {
+        "ruleId": "pii.email.api",
+        "category": "pii.in-api-models",
+        "severity": "error",
+        "start": 16,
+        "length": 35
+      },
+      "redacted": "const remote = \"[REDACTED:pii.email.api]:repository.git\";\n"
+    },
+    {
+      "name": "p2-email-scp-git-url/src/context.ts",
+      "path": "src/context.ts",
+      "text": "const remote = \"amaka.ogbonna-42@ledger-ops.example:team/repository\";\n",
+      "expected": [],
+      "runtimeExpected": [
+        {
+          "ruleId": "pii.email.api",
+          "category": "pii.in-api-models",
+          "severity": "error",
+          "start": 16,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.configuration",
+          "category": "pii.in-configuration",
+          "severity": "error",
+          "start": 16,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.fixture",
+          "category": "pii.in-fixtures",
+          "severity": "error",
+          "start": 16,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.migration",
+          "category": "pii.in-migrations",
+          "severity": "error",
+          "start": 16,
+          "length": 35
+        }
+      ],
+      "classification": {
+        "ruleId": "pii.email.api",
+        "category": "pii.in-api-models",
+        "severity": "error",
+        "start": 16,
+        "length": 35
+      },
+      "redacted": "const remote = \"[REDACTED:pii.email.api]:team/repository\";\n"
+    },
+    {
       "name": "p2-email-sentence-dot-tail/src/context.ts",
       "path": "src/context.ts",
       "text": "const email = \"amaka.ogbonna-42@ledger-ops.example.\";\n",
@@ -4465,6 +4761,110 @@
       "redacted": "const email = \"not-an-identifier\";\n"
     },
     {
+      "name": "p2-email-ssh-url-authority/src/context.ts",
+      "path": "src/context.ts",
+      "text": "const url = \"SSH://amaka.ogbonna-42@ledger-ops.example:2222/project.git\";\n",
+      "expected": [],
+      "runtimeExpected": [
+        {
+          "ruleId": "pii.email.api",
+          "category": "pii.in-api-models",
+          "severity": "error",
+          "start": 19,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.configuration",
+          "category": "pii.in-configuration",
+          "severity": "error",
+          "start": 19,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.fixture",
+          "category": "pii.in-fixtures",
+          "severity": "error",
+          "start": 19,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.migration",
+          "category": "pii.in-migrations",
+          "severity": "error",
+          "start": 19,
+          "length": 35
+        }
+      ],
+      "classification": {
+        "ruleId": "pii.email.api",
+        "category": "pii.in-api-models",
+        "severity": "error",
+        "start": 19,
+        "length": 35
+      },
+      "redacted": "const url = \"SSH://[REDACTED:pii.email.api]:2222/project.git\";\n"
+    },
+    {
+      "name": "p2-email-ssh-url-path/src/context.ts",
+      "path": "src/context.ts",
+      "text": "const url = \"ssh://host/amaka.ogbonna-42@ledger-ops.example\";\n",
+      "expected": [
+        {
+          "ruleId": "pii.email",
+          "severity": "error",
+          "line": 1,
+          "column": 25,
+          "start": 24,
+          "length": 35
+        }
+      ],
+      "runtimeExpected": [
+        {
+          "ruleId": "pii.email",
+          "category": "pii.email",
+          "severity": "error",
+          "start": 24,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.api",
+          "category": "pii.in-api-models",
+          "severity": "error",
+          "start": 24,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.configuration",
+          "category": "pii.in-configuration",
+          "severity": "error",
+          "start": 24,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.fixture",
+          "category": "pii.in-fixtures",
+          "severity": "error",
+          "start": 24,
+          "length": 35
+        },
+        {
+          "ruleId": "pii.email.migration",
+          "category": "pii.in-migrations",
+          "severity": "error",
+          "start": 24,
+          "length": 35
+        }
+      ],
+      "classification": {
+        "ruleId": "pii.email",
+        "category": "pii.email",
+        "severity": "error",
+        "start": 24,
+        "length": 35
+      },
+      "redacted": "const url = \"ssh://host/[REDACTED:pii.email]\";\n"
+    },
+    {
       "name": "p2-email-trailing-label-tail/src/context.ts",
       "path": "src/context.ts",
       "text": "const email = \"amaka.ogbonna-42@ledger-ops.example-ng\";\n",
@@ -4516,6 +4916,50 @@
       "runtimeExpected": [],
       "classification": null,
       "redacted": "const email = \"complaints-desk@example.com\";\n"
+    },
+    {
+      "name": "p2-email-verbatim-identifier/src/context.ts",
+      "path": "src/context.ts",
+      "text": "var name = this.@fixture.RepositoryRoot;\n",
+      "expected": [],
+      "runtimeExpected": [
+        {
+          "ruleId": "pii.email.api",
+          "category": "pii.in-api-models",
+          "severity": "error",
+          "start": 11,
+          "length": 28
+        },
+        {
+          "ruleId": "pii.email.configuration",
+          "category": "pii.in-configuration",
+          "severity": "error",
+          "start": 11,
+          "length": 28
+        },
+        {
+          "ruleId": "pii.email.fixture",
+          "category": "pii.in-fixtures",
+          "severity": "error",
+          "start": 11,
+          "length": 28
+        },
+        {
+          "ruleId": "pii.email.migration",
+          "category": "pii.in-migrations",
+          "severity": "error",
+          "start": 11,
+          "length": 28
+        }
+      ],
+      "classification": {
+        "ruleId": "pii.email.api",
+        "category": "pii.in-api-models",
+        "severity": "error",
+        "start": 11,
+        "length": 28
+      },
+      "redacted": "var name = [REDACTED:pii.email.api];\n"
     },
     {
       "name": "p2-field-bvn-api-dotnet/api/example.cs",

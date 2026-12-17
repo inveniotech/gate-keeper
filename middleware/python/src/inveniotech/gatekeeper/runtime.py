@@ -139,6 +139,25 @@ def alnum(c: str) -> bool:
     return digit(c) or len(c) == 1 and ("A" <= c <= "Z" or "a" <= c <= "z")
 
 
+def is_non_email_context(text: str, start: int, end: int) -> bool:
+    if ".@" in text[start:end]:
+        return True
+    if start and text[start - 1] == "/":
+        return fold(text[max(0, start - 8) : start]).endswith(("ssh://", "https://"))
+    if start and text[start - 1] == ":":
+        user_start = start - 1
+        while user_start and (alnum(text[user_start - 1]) or text[user_start - 1] in "._%+-~"):
+            user_start -= 1
+        if user_start >= 8 and fold(text[user_start - 8 : user_start]) == "https://":
+            return True
+    if end == len(text) or text[end] != ":":
+        return False
+    path_end = end + 1
+    while path_end < len(text) and (alnum(text[path_end]) or text[path_end] in "._%+-~/"):
+        path_end += 1
+    return text.find("/", end + 1, path_end) >= 0 or text.endswith(".git", end + 1, path_end)
+
+
 def validate(value: str, parameters: Validator) -> bool:
     """Apply a named validator; unknown names raise PackLoadError."""
     digits = [int(c) for c in value if digit(c)]
@@ -616,6 +635,7 @@ class RuntimeMatcher:
                     if (
                         length
                         and not blocked(chars[finish : finish + 1], True)
+                        and (boundary != "email" or not is_non_email_context(chars, at, finish))
                         and near
                         and (
                             validator is None or validate(chars[start : start + length], validator)
