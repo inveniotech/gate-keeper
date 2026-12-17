@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+gatekeeper-scan:
+  stage: test
+  image: node:26-bookworm
+  allow_failure: false
+  script:
+    - |
+      set -eu
+      : "${GATEKEEPER_CLI_VERSION:?Set GATEKEEPER_CLI_VERSION to an exact signed release version.}"
+      : "${GATEKEEPER_RELEASE_PUBLIC_KEY:?Set GATEKEEPER_RELEASE_PUBLIC_KEY to a file variable.}"
+      : "${CI_COMMIT_TIMESTAMP:?GitLab must provide the commit timestamp.}"
+      work=$(mktemp -d)
+      trap 'rm -rf -- "$work"' EXIT
+
+      node .ci/gatekeeper-install.mjs \
+        --version "$GATEKEEPER_CLI_VERSION" \
+        --public-key "$GATEKEEPER_RELEASE_PUBLIC_KEY" \
+        --destination "$work/bin"
+
+      status=0
+      "$work/bin/gatekeeper" scan --json \
+        --evaluated-on "${CI_COMMIT_TIMESTAMP%%T*}" > "$work/results.gk.json" || status=$?
+      test "$status" -le 1 || exit "$status"
+      test -s "$work/results.gk.json"
+      (
+        cd "$work"
+        sha256sum results.gk.json > results.gk.json.sha256
+        cat results.gk.json.sha256
+      )
+      mkdir gatekeeper-evidence
+      mv "$work/results.gk.json" "$work/results.gk.json.sha256" gatekeeper-evidence/
+      exit "$status"
+  artifacts:
+    when: always
+    paths:
+      - gatekeeper-evidence/results.gk.json
+      - gatekeeper-evidence/results.gk.json.sha256

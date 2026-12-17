@@ -115,6 +115,7 @@
     "FIPS",
     "norev",
     "pipefail",
+    "mktemp",
     "acmeevidence",
     "gklic",
     "gkpk",
