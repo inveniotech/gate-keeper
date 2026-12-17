@@ -159,15 +159,14 @@ public final class RuntimeMatcher {
                 Part first = rule.parts.get(0);
                 if (first.min > 0 && first.alternatives.isEmpty() && !first.accepts(chars[at])) { at++; continue; }
                 if (neighbour(at > 0 ? chars[at - 1] : -1, boundary, false)) { at++; continue; }
-                if (boundary.equals("email") && at >= SSH_SCHEME.length && chars[at - 1] == '/'
-                    && equalsAt(chars, at - SSH_SCHEME.length, SSH_SCHEME, true)) { at++; continue; }
                 ShapeMatch found = walk(rule.parts, chars, 0, at, memo, runs);
                 if (found == null || found.end <= at) { at++; continue; }
                 int start = found.emitStart >= 0 ? found.emitStart : at, length = found.emitStart >= 0 ? found.emitLength : found.end - at;
                 boolean before = neighbour(at > 0 ? chars[at - 1] : -1, boundary, false);
                 boolean after = neighbour(found.end < chars.length ? chars[found.end] : -1, boundary, true);
                 String value = new String(chars, start, length);
-                if (length > 0 && !before && !after && (keywords.isEmpty() || keywordNear(keywordHits, at, found.end, number(p.get("window"), 0)))
+                if (length > 0 && !before && !after && (!boundary.equals("email") || !isNonEmailContext(chars, at, found.end))
+                    && (keywords.isEmpty() || keywordNear(keywordHits, at, found.end, number(p.get("window"), 0)))
                     && (p.get("validator") == null || validate(value, map(p.get("validator")))) && !excluded(chars, start, length, p)) {
                     result.add(new Finding(rule, base + start, length)); at = found.end;
                 } else at++;
@@ -353,6 +352,31 @@ public final class RuntimeMatcher {
         return true;
     }
     private static final int[] SSH_SCHEME = "ssh://".codePoints().toArray();
+    private static final int[] HTTPS_SCHEME = "https://".codePoints().toArray();
+    private static final int[] GIT_SUFFIX = ".git".codePoints().toArray();
+
+    private static boolean isNonEmailContext(int[] text, int start, int end) {
+        for (int index = start + 1; index < end; index++) {
+            if (text[index - 1] == '.' && text[index] == '@') return true;
+        }
+        if (start > 0 && text[start - 1] == '/') {
+            return (start >= SSH_SCHEME.length && equalsAt(text, start - SSH_SCHEME.length, SSH_SCHEME, true))
+                || (start >= HTTPS_SCHEME.length && equalsAt(text, start - HTTPS_SCHEME.length, HTTPS_SCHEME, true));
+        }
+        if (start > 0 && text[start - 1] == ':') {
+            int userStart = start - 1;
+            while (userStart > 0 && (neighbour(text[userStart - 1], "email", false) || text[userStart - 1] == '~')) userStart--;
+            if (userStart >= HTTPS_SCHEME.length && equalsAt(text, userStart - HTTPS_SCHEME.length, HTTPS_SCHEME, true)) return true;
+        }
+        if (end >= text.length || text[end] != ':') return false;
+        int pathEnd = end + 1;
+        boolean hasSlash = false;
+        while (pathEnd < text.length && (neighbour(text[pathEnd], "email", false) || text[pathEnd] == '/' || text[pathEnd] == '~')) {
+            hasSlash |= text[pathEnd] == '/';
+            pathEnd++;
+        }
+        return hasSlash || (pathEnd - end > GIT_SUFFIX.length && equalsAt(text, pathEnd - GIT_SUFFIX.length, GIT_SUFFIX, false));
+    }
 
     // The email boundary is asymmetric (IQ-91): a leading '.' blocks a match, but a trailing '.' does not.
     private static boolean neighbour(int c, String boundary, boolean trailing) {

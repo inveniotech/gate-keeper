@@ -46,7 +46,7 @@
     },
     {
       "path": "rules.json",
-      "sha256": "7e3bd1410a1adfd7aee2e9d0f4ec184cd6fe86b9c0eeb4bb2d1f40429aabedb2"
+      "sha256": "da7241e46516a752bfad3ab4032f207fc118dface6829c0f08b17cd0d92273a1"
     },
     {
       "path": "rules/bvn.md",
@@ -54,7 +54,7 @@
     },
     {
       "path": "rules/email.md",
-      "sha256": "fbc328ebc58a8b25043788515944238a769a53cf80842c94c5b0f7c6b8492ce6"
+      "sha256": "e27158895dc8ed4911c6201d5b9a890b8cb98e348bdc9073db177a0460ac6f1f"
     },
     {
       "path": "rules/locations.md",

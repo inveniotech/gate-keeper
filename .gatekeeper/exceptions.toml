@@ -1,0 +1,648 @@
+# Repository dogfood exceptions for reviewed synthetic inputs.
+schemaVersion = 1
+
+[[exception]]
+id = "dogfood-docs-pii.email"
+rule = "local.pii.email"
+paths = [
+    "docs/specs/rule-pack-v1.md",
+]
+justification = "The specification intentionally contains synthetic worked examples."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-docs-pii.phone"
+rule = "local.pii.phone"
+paths = [
+    "docs/specs/results-format-v1.md",
+]
+justification = "The specification intentionally contains synthetic worked examples."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-nested-ignore-pii.bvn"
+rule = "local.pii.bvn"
+paths = [
+    "tests/corpus/gitignore-excluded/repo/secrets/customer.env",
+]
+justification = "The nested corpus fixture tests ignore behaviour when scanned as its own repository. The outer dogfood scan sees its synthetic spool file."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-samples-pii.bvn"
+rule = "local.pii.bvn"
+paths = [
+    "samples/aspnetcore/SampleApplication.cs",
+    "samples/express/app.mjs",
+    "samples/nestjs/app.mjs",
+    "samples/node.test.mjs",
+    "samples/spring-boot/src/main/java/sample/SampleApplication.java",
+    "samples/spring-boot/src/test/java/sample/SampleChecks.java",
+]
+justification = "These sample applications and assertions use the documented synthetic corpus value."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.bvn"
+rule = "local.pii.bvn"
+paths = [
+    "tests/Cli.Tests/SampleScanTests.cs",
+    "tests/Corpus.Tests/ConformanceExportTests.cs",
+    "tests/Engine.Tests/MatcherEngineTests.cs",
+    "tests/Engine.Tests/ShapeCompilerTests.cs",
+    "tests/Middleware.Tests/AspNetCoreFilterTests.cs",
+    "tests/Middleware.Tests/AspNetCoreMiddlewareTests.cs",
+    "tests/Middleware.Tests/GateKeeperRedactorTests.cs",
+    "tests/Middleware.Tests/GateKeeperSerilogTests.cs",
+    "tests/conformance/vectors.json",
+    "tests/corpus/bvn-in-api-model/repo/api/models/CustomerProfile.cs",
+    "tests/corpus/bvn-in-comment/repo/src/payments/ReviewNotes.cs",
+    "tests/corpus/bvn-in-configuration/repo/config/identity.toml",
+    "tests/corpus/bvn-in-log-statement/repo/src/payments/BvnVerificationLog.cs",
+    "tests/corpus/bvn-in-test-fixture/repo/tests/fixtures/verified-customers.json",
+    "tests/corpus/bvn-utf16-configuration/repo/config/environments.toml",
+    "tests/corpus/bvn-very-long-line/repo/data/reference-indexes.txt",
+    "tests/corpus/p2-bvn-dotnet-source/repo/src/example.cs",
+    "tests/corpus/p2-bvn-jvm-source/repo/src/example.kt",
+    "tests/corpus/p2-bvn-label-after-value/repo/src/context.ts",
+    "tests/corpus/p2-bvn-node-source/repo/src/example.ts",
+    "tests/corpus/p2-location-bvn-api-model/repo/api/models/customer-response.ts",
+    "tests/corpus/p2-location-bvn-configuration/repo/config/appsettings.json",
+    "tests/corpus/p2-location-bvn-fixture/repo/fixtures/customer.json",
+    "tests/corpus/p2-location-bvn-log/repo/src/logging.ts",
+    "tests/corpus/p2-location-bvn-migration/repo/migrations/001_customer.sql",
+    "tests/vectors/matcher/vectors.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.bvn.api"
+rule = "local.pii.bvn.api"
+paths = [
+    "tests/corpus/bvn-in-api-model/repo/api/models/CustomerProfile.cs",
+    "tests/corpus/p2-location-bvn-api-model/repo/api/models/customer-response.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.bvn.configuration"
+rule = "local.pii.bvn.configuration"
+paths = [
+    "tests/corpus/bvn-in-configuration/repo/config/identity.toml",
+    "tests/corpus/bvn-utf16-configuration/repo/config/environments.toml",
+    "tests/corpus/p2-location-bvn-configuration/repo/config/appsettings.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.bvn.field.api"
+rule = "local.pii.bvn.field.api"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/p2-field-bvn-api-dotnet/repo/api/example.cs",
+    "tests/corpus/p2-field-bvn-api-jvm/repo/api/example.kt",
+    "tests/corpus/p2-field-bvn-api-node/repo/api/example.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.bvn.field.log"
+rule = "local.pii.bvn.field.log"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/p2-field-bvn-log-dotnet-variable/repo/src/example.cs",
+    "tests/corpus/p2-field-bvn-log-dotnet/repo/src/example.cs",
+    "tests/corpus/p2-field-bvn-log-jvm-variable/repo/src/example.kt",
+    "tests/corpus/p2-field-bvn-log-jvm/repo/src/example.kt",
+    "tests/corpus/p2-field-bvn-log-node-variable/repo/src/example.ts",
+    "tests/corpus/p2-field-bvn-log-node/repo/src/example.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.bvn.field.migration"
+rule = "local.pii.bvn.field.migration"
+paths = [
+    "tests/corpus/p2-field-bvn-migration-dotnet/repo/migrations/example.cs",
+    "tests/corpus/p2-field-bvn-migration-jvm/repo/migrations/example.kt",
+    "tests/corpus/p2-field-bvn-migration-node/repo/migrations/example.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.bvn.fixture"
+rule = "local.pii.bvn.fixture"
+paths = [
+    "tests/corpus/bvn-in-test-fixture/repo/tests/fixtures/verified-customers.json",
+    "tests/corpus/p2-location-bvn-fixture/repo/fixtures/customer.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.bvn.log"
+rule = "local.pii.bvn.log"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/bvn-in-log-statement/repo/src/payments/BvnVerificationLog.cs",
+    "tests/corpus/p2-location-bvn-log/repo/src/logging.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.bvn.migration"
+rule = "local.pii.bvn.migration"
+paths = [
+    "tests/corpus/p2-location-bvn-migration/repo/migrations/001_customer.sql",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.email"
+rule = "local.pii.email"
+paths = [
+    "tests/Engine.Tests/GitTestRepository.cs",
+    "tests/Engine.Tests/MatcherEngineTests.cs",
+    "tests/Engine.Tests/RuleValidatorTests.cs",
+    "tests/conformance/validator-digits-length.json",
+    "tests/conformance/validator-email-not-example-domain.json",
+    "tests/conformance/validator-ng-phone-prefix.json",
+    "tests/conformance/validator-nuban.json",
+    "tests/conformance/vectors.json",
+    "tests/corpus/New-CorpusValues.mjs",
+    "tests/corpus/email-in-comment/repo/src/alerts/TeamNotes.cs",
+    "tests/corpus/email-in-configuration/repo/config/dispatch.toml",
+    "tests/corpus/email-in-fixture/repo/tests/fixtures/digest-queues.json",
+    "tests/corpus/email-in-log-statement/repo/src/alerts/DigestLog.cs",
+    "tests/corpus/email-in-source/repo/alerts/recipients.py",
+    "tests/corpus/p2-email-colon-after-address/repo/src/context.ts",
+    "tests/corpus/p2-email-dotnet-source/repo/src/example.cs",
+    "tests/corpus/p2-email-https-url-path/repo/src/context.ts",
+    "tests/corpus/p2-email-jvm-source/repo/src/example.kt",
+    "tests/corpus/p2-email-node-source/repo/src/example.ts",
+    "tests/corpus/p2-email-sentence-dot-tail/repo/src/context.ts",
+    "tests/corpus/p2-email-ssh-url-path/repo/src/context.ts",
+    "tests/corpus/p2-location-email-api-model/repo/api/models/customer-response.ts",
+    "tests/corpus/p2-location-email-configuration/repo/config/appsettings.json",
+    "tests/corpus/p2-location-email-fixture/repo/fixtures/customer.json",
+    "tests/corpus/p2-location-email-log/repo/src/logging.ts",
+    "tests/corpus/p2-location-email-migration/repo/migrations/001_customer.sql",
+    "tests/corpus/synthetic-values.json",
+    "tests/vectors/matcher/vectors.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.email.api"
+rule = "local.pii.email.api"
+paths = [
+    "tests/corpus/p2-location-email-api-model/repo/api/models/customer-response.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.email.configuration"
+rule = "local.pii.email.configuration"
+paths = [
+    "tests/corpus/email-in-configuration/repo/config/dispatch.toml",
+    "tests/corpus/p2-location-email-configuration/repo/config/appsettings.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.email.fixture"
+rule = "local.pii.email.fixture"
+paths = [
+    "tests/corpus/email-in-fixture/repo/tests/fixtures/digest-queues.json",
+    "tests/corpus/p2-location-email-fixture/repo/fixtures/customer.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.email.log"
+rule = "local.pii.email.log"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/email-in-log-statement/repo/src/alerts/DigestLog.cs",
+    "tests/corpus/p2-location-email-log/repo/src/logging.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.email.migration"
+rule = "local.pii.email.migration"
+paths = [
+    "tests/corpus/p2-location-email-migration/repo/migrations/001_customer.sql",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nin"
+rule = "local.pii.nin"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/nin-in-comment/repo/src/compliance/ReviewNotes.cs",
+    "tests/corpus/nin-in-configuration/repo/config/compliance.env",
+    "tests/corpus/nin-in-log-statement/repo/src/compliance/KycReviewLog.cs",
+    "tests/corpus/nin-in-test-fixture/repo/tests/fixtures/kyc-queue.json",
+    "tests/corpus/p2-location-nin-api-model/repo/api/models/customer-response.ts",
+    "tests/corpus/p2-location-nin-configuration/repo/config/appsettings.json",
+    "tests/corpus/p2-location-nin-fixture/repo/fixtures/customer.json",
+    "tests/corpus/p2-location-nin-log/repo/src/logging.ts",
+    "tests/corpus/p2-location-nin-migration/repo/migrations/001_customer.sql",
+    "tests/corpus/p2-nin-dotnet-source/repo/src/example.cs",
+    "tests/corpus/p2-nin-jvm-source/repo/src/example.kt",
+    "tests/corpus/p2-nin-label-after-value/repo/src/context.ts",
+    "tests/corpus/p2-nin-node-source/repo/src/example.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nin.api"
+rule = "local.pii.nin.api"
+paths = [
+    "tests/corpus/p2-location-nin-api-model/repo/api/models/customer-response.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nin.configuration"
+rule = "local.pii.nin.configuration"
+paths = [
+    "tests/corpus/nin-in-configuration/repo/config/compliance.env",
+    "tests/corpus/p2-location-nin-configuration/repo/config/appsettings.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nin.field.api"
+rule = "local.pii.nin.field.api"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/p2-field-nin-api-dotnet/repo/api/example.cs",
+    "tests/corpus/p2-field-nin-api-jvm/repo/api/example.kt",
+    "tests/corpus/p2-field-nin-api-node/repo/api/example.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nin.field.log"
+rule = "local.pii.nin.field.log"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/p2-field-nin-log-dotnet-variable/repo/src/example.cs",
+    "tests/corpus/p2-field-nin-log-dotnet/repo/src/example.cs",
+    "tests/corpus/p2-field-nin-log-jvm-variable/repo/src/example.kt",
+    "tests/corpus/p2-field-nin-log-jvm/repo/src/example.kt",
+    "tests/corpus/p2-field-nin-log-node-variable/repo/src/example.ts",
+    "tests/corpus/p2-field-nin-log-node/repo/src/example.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nin.field.migration"
+rule = "local.pii.nin.field.migration"
+paths = [
+    "tests/corpus/p2-field-nin-migration-dotnet/repo/migrations/example.cs",
+    "tests/corpus/p2-field-nin-migration-jvm/repo/migrations/example.kt",
+    "tests/corpus/p2-field-nin-migration-node/repo/migrations/example.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nin.fixture"
+rule = "local.pii.nin.fixture"
+paths = [
+    "tests/corpus/nin-in-test-fixture/repo/tests/fixtures/kyc-queue.json",
+    "tests/corpus/p2-location-nin-fixture/repo/fixtures/customer.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nin.log"
+rule = "local.pii.nin.log"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/nin-in-log-statement/repo/src/compliance/KycReviewLog.cs",
+    "tests/corpus/p2-location-nin-log/repo/src/logging.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nin.migration"
+rule = "local.pii.nin.migration"
+paths = [
+    "tests/corpus/p2-location-nin-migration/repo/migrations/001_customer.sql",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nuban.api"
+rule = "local.pii.nuban.api"
+paths = [
+    "tests/corpus/p2-location-nuban-api-model/repo/api/models/customer-response.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nuban.configuration"
+rule = "local.pii.nuban.configuration"
+paths = [
+    "tests/corpus/nuban-in-configuration/repo/config/settlement.toml",
+    "tests/corpus/p2-location-nuban-configuration/repo/config/appsettings.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nuban.fixture"
+rule = "local.pii.nuban.fixture"
+paths = [
+    "tests/corpus/p2-location-nuban-fixture/repo/fixtures/customer.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nuban.log"
+rule = "local.pii.nuban.log"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/p2-location-nuban-log/repo/src/logging.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.nuban.migration"
+rule = "local.pii.nuban.migration"
+paths = [
+    "tests/corpus/nuban-in-migration/repo/migrations/0003_settlement_accounts.sql",
+    "tests/corpus/p2-location-nuban-migration/repo/migrations/001_customer.sql",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone"
+rule = "local.pii.phone"
+paths = [
+    "tests/Engine.Tests/RuleValidatorTests.cs",
+    "tests/conformance/validator-digits-length.json",
+    "tests/conformance/validator-email-not-example-domain.json",
+    "tests/conformance/validator-ng-phone-prefix.json",
+    "tests/conformance/validator-nuban.json",
+    "tests/conformance/vectors.json",
+    "tests/corpus/p2-location-phone-api-model/repo/api/models/customer-response.ts",
+    "tests/corpus/p2-location-phone-configuration/repo/config/appsettings.json",
+    "tests/corpus/p2-location-phone-fixture/repo/fixtures/customer.json",
+    "tests/corpus/p2-location-phone-log/repo/src/logging.ts",
+    "tests/corpus/p2-location-phone-migration/repo/migrations/001_customer.sql",
+    "tests/corpus/p2-phone-dotnet-source/repo/src/example.cs",
+    "tests/corpus/p2-phone-jvm-source/repo/src/example.kt",
+    "tests/corpus/p2-phone-node-source/repo/src/example.ts",
+    "tests/corpus/phone-in-api-model/repo/api/models/customer-record.ts",
+    "tests/corpus/phone-in-comment/repo/src/support/RoutingNotes.cs",
+    "tests/corpus/phone-in-log-statement/repo/src/support/CallbackLog.cs",
+    "tests/corpus/phone-in-test-fixture/repo/tests/fixtures/callbacks.json",
+    "tests/corpus/symbolic-link/repo/data/dispatch-notes.log",
+    "tests/corpus/synthetic-values.json",
+    "tests/vectors/matcher/vectors.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.api"
+rule = "local.pii.phone.api"
+paths = [
+    "tests/corpus/p2-location-phone-api-model/repo/api/models/customer-response.ts",
+    "tests/corpus/phone-in-api-model/repo/api/models/customer-record.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.configuration"
+rule = "local.pii.phone.configuration"
+paths = [
+    "tests/corpus/p2-location-phone-configuration/repo/config/appsettings.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.fixture"
+rule = "local.pii.phone.fixture"
+paths = [
+    "tests/corpus/p2-location-phone-fixture/repo/fixtures/customer.json",
+    "tests/corpus/phone-in-test-fixture/repo/tests/fixtures/callbacks.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.international"
+rule = "local.pii.phone.international"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/p2-international-phone-api-model-international-plus/repo/api/models/customer-response.ts",
+    "tests/corpus/p2-international-phone-api-model-international/repo/api/models/customer-response.ts",
+    "tests/corpus/p2-international-phone-configuration-international-plus/repo/config/appsettings.json",
+    "tests/corpus/p2-international-phone-configuration-international/repo/config/appsettings.json",
+    "tests/corpus/p2-international-phone-fixture-international-plus/repo/fixtures/customer.json",
+    "tests/corpus/p2-international-phone-fixture-international/repo/fixtures/customer.json",
+    "tests/corpus/p2-international-phone-log-international-plus/repo/src/logging.ts",
+    "tests/corpus/p2-international-phone-log-international/repo/src/logging.ts",
+    "tests/corpus/p2-international-phone-migration-international-plus/repo/migrations/001_customer.sql",
+    "tests/corpus/p2-international-phone-migration-international/repo/migrations/001_customer.sql",
+    "tests/corpus/p2-phone-international-plus/repo/src/context.ts",
+    "tests/corpus/p2-phone-international/repo/src/context.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.international.api"
+rule = "local.pii.phone.international.api"
+paths = [
+    "tests/corpus/p2-international-phone-api-model-international-plus/repo/api/models/customer-response.ts",
+    "tests/corpus/p2-international-phone-api-model-international/repo/api/models/customer-response.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.international.configuration"
+rule = "local.pii.phone.international.configuration"
+paths = [
+    "tests/corpus/p2-international-phone-configuration-international-plus/repo/config/appsettings.json",
+    "tests/corpus/p2-international-phone-configuration-international/repo/config/appsettings.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.international.fixture"
+rule = "local.pii.phone.international.fixture"
+paths = [
+    "tests/corpus/p2-international-phone-fixture-international-plus/repo/fixtures/customer.json",
+    "tests/corpus/p2-international-phone-fixture-international/repo/fixtures/customer.json",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.international.log"
+rule = "local.pii.phone.international.log"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/p2-international-phone-log-international-plus/repo/src/logging.ts",
+    "tests/corpus/p2-international-phone-log-international/repo/src/logging.ts",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.international.migration"
+rule = "local.pii.phone.international.migration"
+paths = [
+    "tests/corpus/p2-international-phone-migration-international-plus/repo/migrations/001_customer.sql",
+    "tests/corpus/p2-international-phone-migration-international/repo/migrations/001_customer.sql",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.log"
+rule = "local.pii.phone.log"
+paths = [
+    "tests/conformance/vectors.json",
+    "tests/corpus/p2-location-phone-log/repo/src/logging.ts",
+    "tests/corpus/phone-in-log-statement/repo/src/support/CallbackLog.cs",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
+
+[[exception]]
+id = "dogfood-tests-pii.phone.migration"
+rule = "local.pii.phone.migration"
+paths = [
+    "tests/corpus/p2-location-phone-migration/repo/migrations/001_customer.sql",
+]
+justification = "These tests, fixtures and generated vectors intentionally exercise identifier detection, validation or redaction."
+owner = "Repository maintainers"
+expires = "2027-12-17"
+severity = "note"
