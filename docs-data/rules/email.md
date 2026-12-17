@@ -14,7 +14,7 @@ The citation register records owner approval in principle; legal review remains 
 
 ## Limits
 
-The local part is 1–64 ASCII letters, digits or dot, underscore, percent, plus and hyphen. The domain prefix is 1–64 letters, digits, hyphens or dots and ends in a dot plus a 2–24-letter suffix. This is a detection shape, not full RFC mailbox validation: quoted local parts, internationalised addresses and longer domains are unsupported, and punctuation within a shaped address can be permissive. The email boundary keeps the span inside a longer token: a match cannot start after a punctuation neighbour inside the local part (the oversized-local-part guard), while a sentence-ending dot after the domain does not reject a match. Reserved documentation domains and their subdomains are excluded; the existing synthetic .example corpus domain remains a positive. Public contact and role addresses still require contextual review.
+The local part is 1–64 ASCII letters, digits or dot, underscore, percent, plus and hyphen. The domain prefix is 1–64 letters, digits, hyphens or dots and ends in a dot plus a 2–24-letter suffix. This is a detection shape, not full RFC mailbox validation: quoted local parts, internationalised addresses and longer domains are unsupported, and punctuation within a shaped address can be permissive. The email boundary keeps the span inside a longer token: a match cannot start after a punctuation neighbour inside the local part (the oversized-local-part guard), while a sentence-ending dot after the domain does not reject a match. An email-shaped username and host immediately after the SSH URL scheme are ignored, including when the URL has a port. The matcher also ignores HTTPS credentials followed by a host and SCP-style remotes with a slash or a .git suffix in the repository path. An email local part ending in a dot is rejected, including when the match comes from a C# verbatim member identifier. Email addresses in URL paths are still reported. Reserved documentation domains and their subdomains are excluded; the existing synthetic .example corpus domain remains a positive. Public contact and role addresses still require contextual review.
 
 ## Remediation and exceptions
 
@@ -30,6 +30,15 @@ Positive and near-miss examples are generated from the documented synthetic valu
 - [p2-email-oversized-local-part](../../tests/corpus/p2-email-oversized-local-part/repo/src/context.ts): no finding expected.
 - [p2-email-sentence-dot-tail](../../tests/corpus/p2-email-sentence-dot-tail/repo/src/context.ts): finding expected.
 - [p2-email-trailing-label-tail](../../tests/corpus/p2-email-trailing-label-tail/repo/src/context.ts): no finding expected.
+- [p2-email-ssh-url-authority](../../tests/corpus/p2-email-ssh-url-authority/repo/src/context.ts): no finding expected.
+- [p2-email-ssh-url-path](../../tests/corpus/p2-email-ssh-url-path/repo/src/context.ts): finding expected.
+- [p2-email-scp-git-url](../../tests/corpus/p2-email-scp-git-url/repo/src/context.ts): no finding expected.
+- [p2-email-scp-git-file](../../tests/corpus/p2-email-scp-git-file/repo/src/context.ts): no finding expected.
+- [p2-email-https-url-credentials](../../tests/corpus/p2-email-https-url-credentials/repo/src/context.ts): no finding expected.
+- [p2-email-https-url-username](../../tests/corpus/p2-email-https-url-username/repo/src/context.ts): no finding expected.
+- [p2-email-https-url-path](../../tests/corpus/p2-email-https-url-path/repo/src/context.ts): finding expected.
+- [p2-email-verbatim-identifier](../../tests/corpus/p2-email-verbatim-identifier/repo/src/context.ts): no finding expected.
+- [p2-email-colon-after-address](../../tests/corpus/p2-email-colon-after-address/repo/src/context.ts): finding expected.
 - [p2-email-reserved-domain-0](../../tests/corpus/p2-email-reserved-domain-0/repo/src/context.ts): no finding expected.
 - [p2-email-reserved-domain-1](../../tests/corpus/p2-email-reserved-domain-1/repo/src/context.ts): no finding expected.
 - [p2-email-reserved-domain-2](../../tests/corpus/p2-email-reserved-domain-2/repo/src/context.ts): no finding expected.

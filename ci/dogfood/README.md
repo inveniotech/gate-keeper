@@ -8,6 +8,8 @@ The reusable workflow builds the scanner from its checked-out source using the p
 
 The committed .gatekeeper/gatekeeper.toml selects .gatekeeper/dogfood.pack.json. This explicitly unsigned local pack is generated from all six authored detection packs, retaining matchers, severities, citations and metadata. Only rule identifiers receive the local. prefix and versions become local integers. No detection claim is based on the harness probe.
 
+The repository's `.gatekeeper/exceptions.toml` keeps reviewed synthetic findings in the evidence as notes. Each entry names a local rule and literal file paths. A new match for the same rule in a listed file also receives note severity, so review changes to those files and review the exceptions before they expire. The nested Git-ignore fixture has its own entry for the synthetic spool file that the outer scan sees. The corpus harness still scans the nested fixture as a separate repository and checks that its own ignore rules exclude the spool.
+
 Regenerate from the public repository with node ci/dogfood/build-pack.mjs --write .gatekeeper/dogfood.pack.json. Copy that exact file to each caller repository. The workflow checks it against the selected scanner revision and fails if stale. Advance scanner references and regenerate packs together.
 
 Run node --test ci/dogfood/scan.test.mjs ci/dogfood/build-pack.test.mjs. Build cli in Release and run node --test ci/dogfood/scan.integration.test.mjs. For a real target run node ci/dogfood/scan.mjs cli/bin/Release/net10.0/gatekeeper.dll <repository> <YYYY-MM-DD> <new-output-directory-outside-target>.

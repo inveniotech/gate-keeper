@@ -40,6 +40,29 @@ const token = (value: string | undefined): boolean => value !== undefined && /^[
 // The email boundary is asymmetric (IQ-91): a leading '.' blocks a match, but a trailing '.' does not.
 const emailLeading = (value: string | undefined): boolean => value !== undefined && /^[0-9A-Za-z._%+\-]$/.test(value);
 const emailTrailing = (value: string | undefined): boolean => value !== undefined && /^[0-9A-Za-z_%+\-]$/.test(value);
+
+function isNonEmailContext(chars: string[], start: number, end: number): boolean {
+  if (chars.slice(start, end).join('').includes('.@')) return true;
+  if (chars[start - 1] === '/') {
+    const prefix = fold(chars.slice(Math.max(0, start - 8), start).join(''));
+    return prefix.endsWith('ssh://') || prefix.endsWith('https://');
+  }
+
+  if (chars[start - 1] === ':') {
+    let userStart = start - 1;
+    while (emailLeading(chars[userStart - 1]) || chars[userStart - 1] === '~') userStart--;
+    if (userStart >= 8 && fold(chars.slice(userStart - 8, userStart).join('')) === 'https://') return true;
+  }
+
+  if (chars[end] !== ':') return false;
+  let pathEnd = end + 1;
+  let hasSlash = false;
+  while (emailLeading(chars[pathEnd]) || chars[pathEnd] === '/' || chars[pathEnd] === '~') {
+    hasSlash ||= chars[pathEnd] === '/';
+    pathEnd++;
+  }
+  return hasSlash || (pathEnd - end >= 5 && chars.slice(pathEnd - 4, pathEnd).join('') === '.git');
+}
 const mask = /\[REDACTED:[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)*\]/g;
 
 /** Validates Unicode and the rule-pack section 7.5 scalar cap. */
@@ -272,6 +295,7 @@ export class RuntimeMatcher {
           const start = found.emitStart ?? at; const length = found.emitLength ?? found.end - at;
           const value = chars.slice(start, start + length).join('');
           if (length > 0 && !leading(chars[at - 1]) && !trailing(chars[found.end])
+            && (p.boundary !== 'email' || !isNonEmailContext(chars, at, found.end))
             && keywordNear(at, found.end) && (!p.validator || validate(value, p.validator)) && !excluded(chars, start, length, p)) {
             add(start, length); at = found.end;
           } else at++;
