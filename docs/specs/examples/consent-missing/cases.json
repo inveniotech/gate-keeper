@@ -1,0 +1,195 @@
+[
+  {
+    "name": "field only",
+    "files": {
+      "input.txt": "customer.bvn"
+    },
+    "expected": [
+      {
+        "path": "input.txt",
+        "line": 1,
+        "column": 10,
+        "ruleId": "consent.missing",
+        "severity": "note"
+      }
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "neither",
+    "files": {
+      "input.txt": "customer.name"
+    },
+    "expected": [],
+    "exitCode": 0
+  },
+  {
+    "name": "call after field",
+    "files": {
+      "input.txt": "customer.nin\nconsent.check(subject, purpose)"
+    },
+    "expected": [],
+    "exitCode": 0
+  },
+  {
+    "name": "call before field",
+    "files": {
+      "input.txt": "isGranted \n (subject, purpose)\ncustomer.bvn"
+    },
+    "expected": [],
+    "exitCode": 0
+  },
+  {
+    "name": "first field only",
+    "files": {
+      "input.txt": "read(NIN, BVN, nin)"
+    },
+    "expected": [
+      {
+        "path": "input.txt",
+        "line": 1,
+        "column": 6,
+        "ruleId": "consent.missing",
+        "severity": "note"
+      }
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "long name",
+    "files": {
+      "input.txt": "user.bankVerificationNumber"
+    },
+    "expected": [
+      {
+        "path": "input.txt",
+        "line": 1,
+        "column": 6,
+        "ruleId": "consent.missing",
+        "severity": "note"
+      }
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "snake case",
+    "files": {
+      "input.txt": "data.national_identification_number"
+    },
+    "expected": [
+      {
+        "path": "input.txt",
+        "line": 1,
+        "column": 6,
+        "ruleId": "consent.missing",
+        "severity": "note"
+      }
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "partial identifiers",
+    "files": {
+      "input.txt": "training customerBvn bvn2"
+    },
+    "expected": [],
+    "exitCode": 0
+  },
+  {
+    "name": "method reference",
+    "files": {
+      "input.txt": "consent.check\nuser.nin"
+    },
+    "expected": [
+      {
+        "path": "input.txt",
+        "line": 2,
+        "column": 6,
+        "ruleId": "consent.missing",
+        "severity": "note"
+      }
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "different method",
+    "files": {
+      "input.txt": "recheck(subject)\nbvn"
+    },
+    "expected": [
+      {
+        "path": "input.txt",
+        "line": 2,
+        "column": 1,
+        "ruleId": "consent.missing",
+        "severity": "note"
+      }
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "asynchronous check",
+    "files": {
+      "input.txt": "user.Bvn\nawait consent.CheckAsync(subject, purpose)"
+    },
+    "expected": [],
+    "exitCode": 0
+  },
+  {
+    "name": "asynchronous decision",
+    "files": {
+      "input.txt": "await consent.IsGrantedAsync(subject, purpose)\nuser.Nin"
+    },
+    "expected": [],
+    "exitCode": 0
+  },
+  {
+    "name": "comment looks like call",
+    "files": {
+      "input.txt": "user.bvn\n// check(subject)"
+    },
+    "expected": [],
+    "exitCode": 0
+  },
+  {
+    "name": "quoted field",
+    "files": {
+      "input.txt": "read(\"nin\")"
+    },
+    "expected": [
+      {
+        "path": "input.txt",
+        "line": 1,
+        "column": 7,
+        "ruleId": "consent.missing",
+        "severity": "note"
+      }
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "unrelated check",
+    "files": {
+      "input.txt": "user.nin\nhealth.check()"
+    },
+    "expected": [],
+    "exitCode": 0
+  },
+  {
+    "name": "file isolation",
+    "files": {
+      "input.txt": "user.bvn",
+      "other.txt": "consent.check(subject, purpose)"
+    },
+    "expected": [
+      {
+        "path": "input.txt",
+        "line": 1,
+        "column": 6,
+        "ruleId": "consent.missing",
+        "severity": "note"
+      }
+    ],
+    "exitCode": 0
+  }
+]
